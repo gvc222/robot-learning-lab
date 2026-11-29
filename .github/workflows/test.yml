@@ -1,0 +1,27 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Unit and headless checks
+        run: npm test
+      - name: Starter lessons must fail their own tests
+        run: node tests/starters.mjs
+      - name: Calibration, domain randomization, hand classifier
+        run: |
+          npm run test:calibration
+          node tests/dr.test.mjs
+          node tests/hand.test.mjs
