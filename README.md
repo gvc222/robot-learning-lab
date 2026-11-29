@@ -15,7 +15,7 @@ Everything runs in the browser. No install, no account, no backend.
 | Ticket | App | What you learn |
 | --- | --- | --- |
 | ROB-2 | **Academy**: Robot basics & control | Starts on real robots, not a toy arm: the SO-101 (default) and I2RT YAM from MuJoCo Menagerie, or load your own URDF/MJCF, with a slider per joint. Radians, forward kinematics (θ₁, θ₂… drawn as angle arcs, real link lengths, add links), inverse kinematics (drag the target, see both elbow solutions), then a control track: what a control loop is, P, PD (damping ratio), PID and gravity feed-forward, joint-space PD + gravity compensation on a two-link arm in MuJoCo, and how real smart servos do it (LeRobot's SO-101 servo gains). Every lesson opens with an interactive explainer before the code, and control labs have gain sliders that rerun your controller. |
-| ROB-3 | **Teleop** | Drive a simulated arm with the keyboard (WASD + R/F + Space) and record demonstrations with a task language attached. |
+| ROB-3 | **Teleop** | Drive a simulated arm with the keyboard (WASD + R/F + Space) or a gamepad (sticks to move, A to grip, X/Start to record) and record demonstrations with a task language attached. |
 | ROB-4 | **Dataset** | Replay 24 episodes from the "night shift", read the metrics, keep or discard each one, get a QA report on what you missed and why it matters. |
 | ROB-5 | **Train** | Nine policy architectures: the families LeRobot ships (ACT, Diffusion Policy, VQ-BeT, SmolVLA, π0, π0-FAST, π0.5) plus GR00T N1.7 and Fast-WAM. Hyper-parameters, loss curves, GPU-hours, out-of-memory errors, a diverging learning rate. |
 | ROB-6 | **Eval** | One task language, several policies, same cube layouts. Change spread, visual shift, action chunk size and speed and watch who breaks. |
@@ -127,6 +127,7 @@ js/sim/mobile.js      the delivery robot, city map and ray-cast lidar
 js/sim/menagerie.js   loads MuJoCo Menagerie models (SO-101, LEAP Hand) into MuJoCo's file system
 js/nn.js              a tiny MLP with Adam that really trains in the browser
 js/sim/bc.js          behaviour cloning: reactive expert, demo recording, training, rollouts
+js/gamepad.js         gamepad → teleop action (deadzone, edge-triggered buttons)
 js/sim/legged.js      MuJoCo quadruped and gait runner
 js/config.js          feedback endpoint and repo URL
 js/hw/feetech.js      Feetech STS3215 protocol over Web Serial (the SO-101 servos)
@@ -147,6 +148,7 @@ No framework and no build step: plain ES modules.
 npm test                  # physics + scripted controller in Node, and a check that every guide popup still points at a real element
 npm run test:calibration  # does the hidden "skill" number map to sensible success rates?
 node tests/dr.test.mjs    # does domain randomization help under shifted physics (real rollouts)?
+node tests/gamepad.test.mjs # stick mapping, deadzone, button edges
 node tests/hand.test.mjs  # Feix classifier (incl. rotated/noisy hands) + Feetech packets vs the SDK
 node tests/starters.mjs   # every code lesson's untouched starter must fail its own tests
 npm run test:e2e          # whole flow in headless Chrome via Playwright: every lesson passes
@@ -162,7 +164,7 @@ npm run test:e2e          # whole flow in headless Chrome via Playwright: every 
 - Use the real trained network inside the Train and Eval apps (today it lives in its Academy lesson).
 - Accounts and synced progress (GitHub sign-in with a hosted database), then honour-based certificates.
 - Use the SO-101 Menagerie model in the main Teleop, Dataset and Eval apps, not only the Leader Arm station.
-- Gamepad teleoperation; record leader-arm episodes straight into the Dataset app.
+- Record leader-arm episodes straight into the Dataset app.
 - A laundry-folding variant of the deployment course (MuJoCo flex/cloth).
 - A full SLAM course (pose graphs, loop closure) after Mobile robots.
 - Import a real LeRobotDataset from the Hub into the Dataset viewer.

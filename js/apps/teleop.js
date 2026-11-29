@@ -3,6 +3,7 @@ import { h, fill, $, state, episodes, save, bus, toast, newId, fmt } from '../ut
 import { Sim, loadMujoco, rng, sampleLayout, TASKS, ROBOTS, CONTROL_DT } from '../sim/sim.js';
 import { finishEpisode } from '../sim/operator.js';
 import { Viewer } from '../sim/viewer.js';
+import { readPad, firstPad } from '../gamepad.js';
 
 // The camera looks at the robot from the front, so "away from you" is -x and "right" is +y.
 const KEYMAP = { w: [0, -1], s: [0, 1], a: [1, -1], d: [1, 1], r: [2, 1], f: [2, -1], arrowup: [0, -1], arrowdown: [0, 1], arrowleft: [1, -1], arrowright: [1, 1] };
@@ -14,9 +15,10 @@ export default {
     let sim, viewer, mj, raf, alive = true;
     let robot = state.seen.teleopRobot || 'sprout', task = state.seen.teleopTask || 'red_bin';
     const keys = new Set();
+    let padPrev = [], padOn = false;
     let grip = 0, recording = false, frames = [], actions = [], trace = [], acc = 0, last = 0, okSteps = 0, seed = Date.now() % 1e6;
 
-    const view = h('.view3d', {}, h('.hud', {}, h('span.chip#t-status', {}, 'loading physics…'), h('span.chip#t-time', {}, '0.0 s'), h('span.chip#t-grip', {}, 'gripper open')), h('.banner#t-banner', { hidden: true }));
+    const view = h('.view3d', {}, h('.hud', {}, h('span.chip#t-status', {}, 'loading physics…'), h('span.chip#t-time', {}, '0.0 s'), h('span.chip#t-grip', {}, 'gripper open'), h('span.chip#t-pad', { hidden: true }, '🎮 gamepad')), h('.banner#t-banner', { hidden: true }));
     const lang = h('.lang', {}, '');
     const recBtn = h('button#rec-btn', { onclick: () => toggleRec() }, '● Record');
     const pad = (label, key) => {
@@ -34,7 +36,7 @@ export default {
       h('.dim', { id: 't-robot', style: 'font-size:12px;margin:-4px 0 12px' }),
       h('.row', {}, recBtn, h('button.ghost', { onclick: () => newScene() }, 'New layout')),
       h('h3', { style: 'margin-top:16px' }, 'Controls'),
-      h('p', { style: 'font-size:12.5px' }, h('kbd', {}, 'W'), h('kbd', {}, 'S'), ' away / toward you · ', h('kbd', {}, 'A'), h('kbd', {}, 'D'), ' left / right', h('br'), h('kbd', {}, 'R'), h('kbd', {}, 'F'), ' up / down · ', h('kbd', {}, 'Space'), ' gripper', h('br'), h('kbd', {}, 'Enter'), ' record / save · ', h('kbd', {}, 'Esc'), ' cancel'),
+      h('p', { style: 'font-size:12.5px' }, h('kbd', {}, 'W'), h('kbd', {}, 'S'), ' away / toward you · ', h('kbd', {}, 'A'), h('kbd', {}, 'D'), ' left / right', h('br'), h('kbd', {}, 'R'), h('kbd', {}, 'F'), ' up / down · ', h('kbd', {}, 'Space'), ' gripper', h('br'), h('kbd', {}, 'Enter'), ' record / save · ', h('kbd', {}, 'Esc'), ' cancel', h('br'), h('b', {}, 'Gamepad: '), 'left stick moves · right stick or triggers up/down · A grip · X or Start record · B cancel. Press any button to connect.'),
       h('.row', {}, h('.keys', {}, h('span'), pad('W', 'w'), h('span'), pad('A', 'a'), pad('S', 's'), pad('D', 'd')), h('.keys', { style: 'grid-template-columns:38px' }, pad('▲', 'r'), pad('▼', 'f')), h('button.ghost', { style: 'touch-action:none', onpointerdown: (e) => { e.preventDefault(); grip = grip ? 0 : 1; } }, 'Grip')),
       h('h3', { style: 'margin-top:16px' }, 'Your demos'), mine);
     el.append(h('.split', {}, h('.mainc', {}, view), side));
@@ -85,6 +87,16 @@ export default {
     function control() {
       const a = [0, 0, 0, grip];
       for (const k of keys) { const m = KEYMAP[k]; if (m) a[m[0]] += m[1]; }
+      const pad = readPad(firstPad(), padPrev);
+      if (!!pad !== padOn) { padOn = !!pad; $('#t-pad').hidden = !padOn; }
+      if (pad) {
+        padPrev = pad.buttons;
+        for (let i = 0; i < 3; i++) a[i] += pad.a[i];
+        if (pad.grip) grip = grip ? 0 : 1;
+        a[3] = grip;
+        if (pad.record) toggleRec();
+        if (pad.cancel) { finish(false); return; }
+      }
       sim.step(a);
       if (recording) {
         frames.push(sim.snapshot()); actions.push(a); trace.push(sim.ee());

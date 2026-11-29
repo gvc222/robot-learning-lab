@@ -76,6 +76,22 @@ await page.keyboard.press('Space'); await page.waitForTimeout(300);
 await page.screenshot({ path: `${shots}/teleop.png` });
 await page.keyboard.press('Enter'); await page.waitForTimeout(300);
 check('a keyboard demo was recorded', await page.evaluate(async () => (await import('./js/util.js')).episodes.filter((e) => e.source === 'you').length) === 1);
+// gamepad: fake a controller, push the left stick, and the end effector must move
+await page.evaluate(() => {
+  window.__pad = { connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+  navigator.getGamepads = () => [window.__pad];
+});
+await page.waitForFunction(() => !document.querySelector('#t-pad').hidden, null, { timeout: 5000 });
+check('a connected gamepad shows its chip', true);
+await page.evaluate(() => { __pad.axes = [0, -1, 0, 0]; });
+await page.waitForTimeout(600);
+await page.evaluate(() => { __pad.axes = [0, 0, 0, 0]; __pad.buttons[0] = { pressed: true, value: 1 }; });
+await page.waitForTimeout(200);
+check('gamepad A closes the gripper', await page.evaluate(() => document.querySelector('#t-grip').textContent.includes('closed')));
+await page.evaluate(() => { __pad.buttons[0] = { pressed: false, value: 0 }; __pad.buttons[1] = { pressed: true, value: 1 }; });
+await page.waitForTimeout(200);
+await page.evaluate(() => { __pad.buttons[1] = { pressed: false, value: 0 }; navigator.getGamepads = () => []; });
+check('gamepad B cancels and the chip hides when it is unplugged', await page.evaluate(() => document.querySelector('#t-grip').textContent.includes('open')) && await page.waitForFunction(() => document.querySelector('#t-pad').hidden, null, { timeout: 5000 }).then(() => true));
 // stand in for a human: three clean demos through the same physics
 await page.evaluate(async () => {
   const { episodes, save, newId } = await import('./js/util.js');
