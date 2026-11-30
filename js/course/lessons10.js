@@ -205,7 +205,7 @@ def relative(a, b):
     ],
   },
   {
-    id: 'slam_icp', course: 'slam', title: 'Front end: scan matching with ICP',
+    id: 'slam_icp', course: 'slam', title: 'Front end: scan matching with ICP', viz: 'icplab',
     text: `<p>How does a robot measure “between these two scans I moved 0.2 m forward”? It lines the scans up. <b>ICP</b> (iterative closest point) is the classic way, and it is just two steps repeated:</p>
 <ol><li><b>Match</b>: for every point of the new scan, find the closest point of the reference.</li><li><b>Align</b>: find the rotation and shift that best lays each point on its match, apply it, and go back to 1.</li></ol>
 <p>Step 2 has a closed-form answer when you know the pairs. Subtract each cloud's centroid, then the best rotation is <code>θ = atan2(Σ (aₓ·b_y − a_y·bₓ), Σ (aₓ·bₓ + a_y·b_y))</code>, summed over the centred pairs <code>a</code> (source) and <code>b</code> (destination). The shift is then whatever moves the rotated source centroid onto the destination centroid.</p>

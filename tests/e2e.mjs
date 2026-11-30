@@ -64,6 +64,14 @@ for (const l of lessons) {
   }
   const passed = await page.evaluate((id) => !!lab.state.course.done[id], l.id);
   check(`lesson ${l.id} (${l.kind}) passes`, passed);
+  if (l.id === 'slam_icp') {
+    await page.waitForFunction(() => document.querySelector('input[type=range]'), null, { timeout: 60000 });
+    await page.evaluate(() => { const r = document.querySelector('input[type=range]'); r.value = r.max; r.dispatchEvent(new Event('input')); });
+    const txt = await page.evaluate(() => [...document.querySelectorAll('p.dim')].map((p) => p.textContent).join(' '));
+    const m = txt.match(/position error ([0-9.]+) m/);
+    check('the ICP lab converges on the last frame', !!m && Number(m[1]) < 0.03, txt.slice(0, 160));
+    await page.screenshot({ path: `${shots}/academy-slam_icp.png` });
+  }
   if (l.id === 'slam_loops') {
     await page.waitForTimeout(800);
     const drew = await page.evaluate(() => { const c = document.querySelector('canvas'); return !!c && !document.querySelector('.bad') && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0); });
