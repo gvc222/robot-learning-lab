@@ -24,7 +24,7 @@ const p1 = zoneProgress(kin, { [kin.lessons[0]]: true, [kin.lessons[2]]: true, n
 check('progress counts only this zone and skips to the first unfinished lesson', p1.done === 2 && p1.next === kin.lessons[1], JSON.stringify(p1));
 const all = zoneProgress(kin, Object.fromEntries(kin.lessons.map((id) => [id, true])));
 check('a finished zone has no next lesson', all.done === all.total && all.next === null);
-const empty = zoneProgress(ZONES.find((z) => z.id === 'optimization'), {});
-check('an empty zone reports no lessons but its planned ones', empty.total === 0 && empty.planned === 5 && empty.next === null);
+const empty = zoneProgress({ id: 'x', lessons: [], planned: [{ id: 'p_a' }, { id: 'p_b' }] }, {});
+check('an empty zone reports no lessons but its planned ones', empty.total === 0 && empty.planned === 2 && empty.next === null);
 console.log(`${ZONES.length} zones, ${placed.length} lessons placed, ${plannedCount()} planned`);
 console.log(bad ? `${bad} failed` : 'all good'); process.exit(bad ? 1 : 0);

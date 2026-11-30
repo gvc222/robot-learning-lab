@@ -37,13 +37,9 @@ export const ZONES = [
 
   { id: 'optimization', name: 'Optimization Foundry', icon: '🔥', color: '#ff6b6b', x: 58, y: 40, to: ['planning', 'imitation'],
     blurb: 'Gradient descent, optimal control and trajectory optimization: the math behind most modern planners and policies.',
-    lessons: [],
+    lessons: ['opt_gradient', 'opt_lqr', 'opt_linearize', 'opt_ilqr', 'opt_trajopt', 'opt_mpc', 'opt_real'],
     planned: [
-      { id: 'p_gradient', title: 'Optimization on-ramp: gradient descent and least squares', ref: 'NYU 6' },
-      { id: 'p_lqr', title: 'LQR: the best linear controller, in 20 lines', ref: 'NYU 10' },
-      { id: 'p_ilqr', title: 'iLQR and DDP: LQR for nonlinear robots', ref: 'NYU 11' },
-      { id: 'p_trajopt', title: 'Trajectory optimization: plans as optimization problems', ref: 'NYU 19–20' },
-      { id: 'p_mpc', title: 'Model predictive control: replan every step', ref: 'NYU 21' },
+      { id: 'p_collocation', title: 'Direct collocation: states as unknowns, dynamics as constraints', ref: 'NYU 20' },
     ] },
 
   { id: 'sensing', name: 'Sensing Observatory', icon: '🔭', color: '#5ad1d1', x: 42, y: 58, to: ['planning'],
