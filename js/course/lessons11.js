@@ -202,7 +202,7 @@ ${defined('the pendulum <code>pend(x, u)</code>: <code>x = [angle, speed]</code>
     ],
   },
   {
-    id: 'opt_ilqr', course: 'opt', title: 'iLQR: LQR along a trajectory',
+    id: 'opt_ilqr', course: 'opt', title: 'iLQR: LQR along a trajectory', viz: 'ilqrbench',
     text: `<p>Now put the two ideas together. To swing a pendulum <i>up</i>, the robot has to move far from any single linearization point. <b>iLQR</b> (iterative LQR) handles that by repeating three steps:</p>
 <ol><li><b>Roll out</b> the current guess of inputs through the real (nonlinear) model to get a trajectory.</li><li><b>Backward pass</b>: linearize the model at every point of that trajectory and run an LQR-style recursion backward in time. You get, for each step <code>k</code>, an input correction <code>k[k]</code> (feed-forward) and a feedback gain <code>K[k]</code>.</li><li><b>Forward pass</b>: roll out again applying <code>u = u_old + α·k + K·(x − x_old)</code>, shrinking <code>α</code> until the real cost actually goes down. Repeat.</li></ol>
 <p>Your job is the backward pass; the rollout, the forward pass with its line search and the cost are given. Going backward from the end, keep the cost-to-go as a gradient <code>Vx</code> and a curvature <code>Vxx</code> (both start from the final cost). For each step:</p>
@@ -229,10 +229,14 @@ def cost(xs, us, goal):
     d = [xs[-1][0] - goal[0], xs[-1][1] - goal[1]]
     return c + d[0] * d[0] * Qf[0][0] + d[1] * d[1] * Qf[1][1]
 
+TRACE = []   # every accepted trajectory, so the lab bench can replay the iterations
+
 def ilqr(x0, us, goal, iters=30):
     xs = rollout(x0, us)
     J = cost(xs, us, goal)
     hist = [J]
+    TRACE.clear()
+    TRACE.append((xs, list(us)))
     for _ in range(iters):
         lin = [linearize(pend, xs[k], us[k]) for k in range(len(us))]
         ks, Ks = backward(xs, us, [l[0] for l in lin], [l[1] for l in lin], goal)
@@ -253,6 +257,7 @@ def ilqr(x0, us, goal, iters=30):
             break
         xs, us, J = nx, nu, Jn
         hist.append(J)
+        TRACE.append((xs, us))
     return xs, us, hist
 `,
     starter: `def backward(xs, us, As, Bs, goal):
@@ -394,7 +399,7 @@ def clearance(path):
     ],
   },
   {
-    id: 'opt_mpc', course: 'opt', title: 'Model predictive control: replan every step',
+    id: 'opt_mpc', course: 'opt', title: 'Model predictive control: replan every step', viz: 'mpcbench', knobs: [{ name: 'WIND', min: -1, max: 1, step: 0.05 }, { name: 'UMAX', min: 0.2, max: 3, step: 0.1 }],
     text: `<p>A plan made once and executed blindly is <b>open loop</b>. The real world pushes back (wind, friction, a slipping wheel) and the error only grows. <b>Model predictive control</b> (MPC) fixes that with a simple loop, run at every control step:</p>
 <ol><li>Measure the real state.</li><li>Optimize a short plan of <code>H</code> inputs from there, with a model of the robot.</li><li>Apply only the <b>first</b> input.</li><li>Throw the rest away and go back to 1.</li></ol>
 <p>Because it replans from the measured state each time, errors never get a chance to pile up, and because the plan is an optimization it can honor limits such as “the motor cannot push harder than 1”. Here the cart from the LQR lesson has to get to 0 with a push limited to ±1, while an unknown wind pushes it. The planner's model <b>does not know about the wind</b>, and it still copes.</p>
