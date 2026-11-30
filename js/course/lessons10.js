@@ -379,7 +379,7 @@ def optimize(poses, edges, iters=8):
     ],
   },
   {
-    id: 'slam_loops', course: 'slam', title: 'Rejecting a false loop closure',
+    id: 'slam_loops', course: 'slam', title: 'Rejecting a false loop closure', viz: 'slamgraph',
     text: `<p>A loop closure is the most valuable edge in SLAM and the most dangerous. One true loop removes the accumulated drift. One <b>false</b> loop (two corridors that look identical, a hallway of identical doors: <i>perceptual aliasing</i>) tells the optimizer two far-apart places are the same, and it will happily fold your map in half to agree.</p>
 <p>So before an edge goes into the graph, it gets a sanity check against what the rest of the graph already believes. Dead reckoning drifts, but not <i>that</i> much: after 5 m of driving, the odometry's idea of the relative pose might be off by 30 cm, not 4 m. So: <b>accept a loop only if it disagrees with the odometry estimate by less than a margin that grows with the distance driven between the two poses</b>:</p>
 <p class="mono">accept if error ≤ base + rate × path_length</p>

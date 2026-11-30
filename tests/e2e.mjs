@@ -64,6 +64,12 @@ for (const l of lessons) {
   }
   const passed = await page.evaluate((id) => !!lab.state.course.done[id], l.id);
   check(`lesson ${l.id} (${l.kind}) passes`, passed);
+  if (l.id === 'slam_loops') {
+    await page.waitForTimeout(800);
+    const drew = await page.evaluate(() => { const c = document.querySelector('canvas'); return !!c && !document.querySelector('.bad') && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0); });
+    check('the loop-closure lab draws the trajectories', drew);
+    await page.screenshot({ path: `${shots}/academy-slam_loops.png` });
+  }
   if (['ik', 'mjcf', 'hillclimb', 'domainrand', 'segment', 'annotate', 'intrinsics', 'extrinsics', 'diffusion', 'supermimic', 'disco', 'so101motors', 'audit'].includes(l.id)) { await page.waitForTimeout(600); await page.screenshot({ path: `${shots}/academy-${l.id}.png` }); }
 }
 

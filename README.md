@@ -168,7 +168,7 @@ npm run test:e2e          # whole flow in headless Chrome via Playwright: every 
 - Use the SO-101 Menagerie model in the main Teleop, Dataset and Eval apps, not only the Leader Arm station.
 - Record leader-arm episodes straight into the Dataset app.
 - A laundry-folding variant of the deployment course (MuJoCo flex/cloth).
-- SLAM extras: a live pose-graph visualisation, point-to-line ICP, robust (Huber) edge costs instead of the hard loop gate.
+- SLAM extras: an ICP lab bench (watch the scan snap into the map), point-to-line ICP, robust (Huber) edge costs instead of the hard loop gate.
 - Import a real LeRobotDataset from the Hub into the Dataset viewer.
 
 ## Credits
