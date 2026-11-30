@@ -32,7 +32,7 @@ Everything runs in the browser. No install, no account, no backend.
 | ROB-12 | **Eval** | Sim-to-real: change friction and mass in MuJoCo, or flip on a "real robot" with hidden calibration error and latency. Compare policies trained with and without domain randomization. Every run shows 95% intervals and a paired McNemar test. |
 | ROB-13 | **Academy**: Build an SO-101 | The open-source LeRobot arm: kit and gear ratios, a virtual `lerobot-setup-motors` bench, assembly and wrist cameras, arm calibration (LeRobot's exact normalization), camera intrinsics and extrinsics checked against MuJoCo's real cameras. |
 | ROB-14 | **Sandbox → Academy**: CoRL 2026 Review Club | The six CoRL 2026 award finalists (SuperMimic won Best Paper; also the benchmark audit, RoboTTT, Play2Perfect, GRAIL, DISCO) plus Diffusion Policy and FLORA. Each has a paper summary with its real numbers and a code check or reviewer quiz. |
-| ROB-15 | **Dataset** | Export kept episodes as a zip plus `convert_to_lerobot.py`, which rebuilds them as a real `LeRobotDataset` (v3 API) to train with LeRobot or push to the Hub. |
+| ROB-15 | **Dataset** | **Open a real LeRobot dataset** (v2.x/v3.0 Parquet, from a folder or the Hub) to inspect episodes, task text and joint trajectories. Export kept episodes as a zip plus `convert_to_lerobot.py`, which rebuilds them as a real `LeRobotDataset` (v3 API) to train with LeRobot or push to the Hub. |
 
 ### Week 3: twins, deployment, mobile robots, hands
 
@@ -128,6 +128,7 @@ js/sim/mobile.js      the delivery robot, city map and ray-cast lidar
 js/sim/menagerie.js   loads MuJoCo Menagerie models (SO-101, LEAP Hand) into MuJoCo's file system
 js/nn.js              a tiny MLP with Adam that really trains in the browser
 js/sim/bc.js          behaviour cloning: reactive expert, demo recording, training, rollouts
+js/lerobot.js         read LeRobot v2.x/v3.0 datasets (Parquet) from a folder or the Hub
 js/gamepad.js         gamepad → teleop action (deadzone, edge-triggered buttons)
 js/sim/legged.js      MuJoCo quadruped and gait runner
 js/config.js          feedback endpoint and repo URL
@@ -150,6 +151,7 @@ No framework and no build step: plain ES modules.
 npm test                  # physics + scripted controller in Node, and a check that every guide popup still points at a real element
 npm run test:calibration  # does the hidden "skill" number map to sensible success rates?
 node tests/dr.test.mjs    # does domain randomization help under shifted physics (real rollouts)?
+node tests/lerobot.test.mjs # reads the v2.1 and v3.0 Parquet fixtures (tests/fixtures; regenerate with the .py next to them)
 node tests/gamepad.test.mjs # stick mapping, deadzone, button edges
 node tests/hand.test.mjs  # Feix classifier (incl. rotated/noisy hands) + Feetech packets vs the SDK
 node tests/starters.mjs   # every code lesson's untouched starter must fail its own tests
@@ -168,8 +170,8 @@ npm run test:e2e          # whole flow in headless Chrome via Playwright: every 
 - Use the SO-101 Menagerie model in the main Teleop, Dataset and Eval apps, not only the Leader Arm station.
 - Record leader-arm episodes straight into the Dataset app.
 - A laundry-folding variant of the deployment course (MuJoCo flex/cloth).
-- SLAM extras: an ICP lab bench (watch the scan snap into the map), point-to-line ICP, robust (Huber) edge costs instead of the hard loop gate.
-- Import a real LeRobotDataset from the Hub into the Dataset viewer.
+- SLAM extras: point-to-line ICP, robust (Huber) edge costs instead of the hard loop gate.
+- Decode and play the camera videos of an opened LeRobot dataset (today the viewer shows episodes, task text and joint trajectories only).
 
 ## Credits
 

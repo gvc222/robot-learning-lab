@@ -125,6 +125,20 @@ await page.waitForFunction(() => document.querySelectorAll('.eplist button').len
 const labelAll = () => page.evaluate(async () => { const { episodes, save } = await import('./js/util.js'); const { isKeeper } = await import('./js/models.js'); let wrong = 0; for (const e of episodes) if (!e.label) { e.label = isKeeper(e) ? 'keep' : 'discard'; if (wrong++ < 2) e.label = 'keep'; } save(true); return episodes.map((e) => e.kind + ':' + e.metrics.success).join(' '); });
 await page.waitForTimeout(1200); await page.screenshot({ path: `${shots}/dataset.png` });
 await page.keyboard.press('k'); await page.keyboard.press('x');
+// open a real LeRobot dataset (v3.0 fixture with zstd Parquet) from a folder
+const epsBefore = await page.evaluate(async () => (await import('./js/util.js')).episodes.length);
+await press('#open-lerobot');
+await page.setInputFiles('#lr-folder', 'tests/fixtures/lerobot_v30');
+await page.waitForFunction(() => document.querySelector('#lr-title') && document.querySelectorAll('[data-ep]').length === 2, null, { timeout: 30000 });
+check('a real LeRobot dataset opens with its episodes', await page.locator('.lr-overlay').innerText().then((t) => /v3\.0/.test(t) && /2 episodes/.test(t) && /Pick the cube/.test(t) && /30 fps/.test(t)));
+await page.evaluate(() => { const r = document.querySelector('#lr-scrub'); r.value = 5; r.dispatchEvent(new Event('input')); });
+check('joint values are shown for the playhead', await page.locator('#lr-values').innerText().then((t) => /gripper\.pos: -?\d/.test(t) && /shoulder_pan\.pos/.test(t)));
+await page.click('[data-ep="1"]'); await page.waitForFunction(() => /Open the drawer/.test(document.querySelector('.lr-overlay').innerText), null, { timeout: 10000 });
+check('episode 2 has its own task text and length', await page.locator('#lr-info').innerText().then((t) => /frame 1\/14/.test(t)));
+check('the chart is drawn', await page.evaluate(() => { const c = document.querySelector('.lr-overlay canvas'); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0); }));
+await page.screenshot({ path: `${shots}/lerobot-viewer.png` });
+await press('#lr-close');
+check('importing leaves your own episodes untouched', await page.evaluate(async () => (await import('./js/util.js')).episodes.length) === epsBefore);
 log('   kinds:', await labelAll());
 await app('tickets'); await app('dataset'); await page.waitForTimeout(1500);
 await press('#qa-btn');

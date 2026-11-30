@@ -7,6 +7,7 @@ import { trueSubtasks, autoLabel, captionsFor } from '../annotate.js';
 import { makeZip, dataUrlBytes } from '../zip.js';
 import { Viewer } from '../sim/viewer.js';
 import { WORLD_MODELS, WM_ALIASES } from '../sim/dreams.js';
+import { openLeRobotViewer } from './lerobot_viewer.js';
 const WMNAME = (id) => (WORLD_MODELS[id] || WORLD_MODELS[WM_ALIASES[id]])?.name.split(' (')[0].split(',')[0] || 'world model';
 
 const OPERATORS = ['ana', 'kofi', 'lin', 'tomás'];
@@ -51,7 +52,8 @@ export default {
       h('label', {}, 'Request demos of', reqTask), genBtn, h('#d-prog.dim', { style: 'font-size:12px;margin-top:6px' }),
       h('hr', { style: 'border-color:var(--line)' }),
       h('button.ghost#auto-btn', { style: 'width:100%;margin-bottom:6px', onclick: autoAll }, '🏷 Auto-label all (FLORA-style)'),
-      h('button.ghost#export-btn', { style: 'width:100%', onclick: exportDialog }, '⬇ Export LeRobotDataset'));
+      h('button.ghost#export-btn', { style: 'width:100%', onclick: exportDialog }, '⬇ Export LeRobotDataset'),
+      h('button.ghost#open-lerobot', { style: 'width:100%;margin-top:6px', onclick: () => { playing = false; openLeRobotViewer(el); } }, '📂 Open a real LeRobot dataset'));
     const main = h('.mainc', {}, view,
       h('.toolbar', {}, h('button.small.ghost', { onclick: () => { playing = !playing; if (cur && frame >= cur.frames.length - 1) frame = 0; } }, '⏯'), h('div', { style: 'flex:1;min-width:120px' }, scrub),
         h('select', { onchange: (e) => { speed = +e.target.value; } }, [1, 2, 4].map((s) => h('option', { value: s }, s + '×')))),
