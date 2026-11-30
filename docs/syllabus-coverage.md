@@ -18,7 +18,7 @@ Status: ✅ covered, 🟡 partly, ❌ gap. Gaps have a placeholder in `js/course
 | 5 | Forward kinematics (arms and mobile robots) | ✅ | Kinematics: `fk`, `diffdrive`, `bicycle` |
 | 6 | Optimization (SGD and variants) | 🟡 | Optimization Foundry: `opt_gradient` (gradient descent, least squares); SGD, momentum and Adam not covered |
 | 7 | Inverse kinematics | 🟡 | Kinematics: `ik` (numerical IK planned) |
-| 8 | Soft intro to dynamics; the Jacobian | 🟡 | Jacobian ✅; Machine Shop: dynamics planned |
+| 8 | Soft intro to dynamics; the Jacobian | ✅ | `jacobian`; Machine Shop: `mech_dynamics` |
 | 9 | P, PD and PID control | ✅ | Control Tower |
 | 10 | LQR | ✅ | Optimization Foundry: `opt_lqr` |
 | 11 | iLQR and DDP | ✅ | Optimization Foundry: `opt_linearize`, `opt_ilqr` (iLQR; DDP's second-order dynamics terms not covered) |
@@ -41,12 +41,12 @@ Status: ✅ covered, 🟡 partly, ❌ gap. Gaps have a placeholder in `js/course
 | Chapter | Topic | Status | Where |
 | --- | --- | --- | --- |
 | 1 | Introduction | 🟡 | Base Camp |
-| 2 | Actuators and drive systems | ❌ | Machine Shop: motors and gearing (`servo` touches it) |
-| 3 | Robot mechanisms | ❌ | Machine Shop |
+| 2 | Actuators and drive systems | ✅ | Machine Shop: `mech_motors` (DC motor line, gear ratio, best ratio, reflected inertia); `servo` |
+| 3 | Robot mechanisms | 🟡 | Machine Shop: `mech_mechanisms` (gear trains, backlash); linkages and cams not covered |
 | 4 | Planar kinematics | ✅ | Kinematics |
 | 5 | Differential motion | ✅ | Kinematics: `jacobian`, `singularity` |
-| 6 | Statics | ❌ | Machine Shop: Jacobian transpose |
-| 7 | Dynamics | ❌ | Machine Shop: equations of motion; Control Tower: computed torque |
+| 6 | Statics | ✅ | Machine Shop: `mech_statics` (Jᵀ F, gravity torques, holding a payload) |
+| 7 | Dynamics | 🟡 | Machine Shop: `mech_dynamics` (M, C, G, simulation, energy check); computed torque planned in Control Tower |
 | 9 | Force and compliance control | ❌ | Control Tower: impedance and admittance |
 
 ## What our Academy has that these two do not
@@ -56,7 +56,7 @@ Real hardware (SO-101 build, calibration, leader arm), digital twins, deployment
 ## Gap list, in the order I would build it
 
 1. ~~Optimization Foundry~~ built: gradient descent, LQR, iLQR, trajectory optimization, MPC (7 lessons). Direct collocation is still planned.
-2. **Machine Shop** (four lessons: motors and gears, mechanisms, statics, dynamics). Unlocks computed-torque and impedance control.
+2. ~~Machine Shop~~ built: motors and gears, backlash, statics, dynamics (5 lessons with the quiz). Unlocks computed-torque and impedance control, which are next in the Control Tower.
 3. **Sensing**: Bayes filter, EKF, particle filter.
 4. **Control**: computed torque, impedance.
 5. **Small ones**: anatomy, numerical IK, configuration space, policy gradients.
