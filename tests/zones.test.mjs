@@ -1,0 +1,20 @@
+// Every lesson is on the map exactly once, the map names no lesson that does not exist, trails point at real zones.
+import { LESSONS } from '../js/course/lessons.js';
+import { ZONES, zoneOf, plannedCount } from '../js/course/zones.js';
+let bad = 0;
+const check = (name, ok, extra = '') => { console.log(ok ? '  ok  ' : '  FAIL', name, ok ? '' : extra); if (!ok) bad++; };
+const ids = new Set(LESSONS.map((l) => l.id));
+const placed = ZONES.flatMap((z) => z.lessons);
+const dupes = placed.filter((id, i) => placed.indexOf(id) !== i);
+check('no lesson is in two zones', !dupes.length, dupes.join());
+check('every lesson is on the map', LESSONS.every((l) => zoneOf(l.id)), LESSONS.filter((l) => !zoneOf(l.id)).map((l) => l.id).join());
+check('the map names only real lessons', placed.every((id) => ids.has(id)), placed.filter((id) => !ids.has(id)).join());
+const zoneIds = new Set(ZONES.map((z) => z.id));
+check('zone ids are unique', zoneIds.size === ZONES.length);
+check('trails lead to real zones', ZONES.every((z) => z.to.every((t) => zoneIds.has(t))));
+const planned = ZONES.flatMap((z) => z.planned.map((p) => p.id));
+check('planned lessons have unique ids that do not clash with real ones', new Set(planned).size === planned.length && planned.every((id) => !ids.has(id)));
+check('every planned lesson cites a reference', ZONES.every((z) => z.planned.every((p) => p.ref && p.title)));
+check('positions are on the map', ZONES.every((z) => z.x >= 0 && z.x <= 100 && z.y >= 0 && z.y <= 100));
+console.log(`${ZONES.length} zones, ${placed.length} lessons placed, ${plannedCount()} planned`);
+console.log(bad ? `${bad} failed` : 'all good'); process.exit(bad ? 1 : 0);
