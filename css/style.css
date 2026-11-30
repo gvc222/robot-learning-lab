@@ -106,3 +106,20 @@ textarea.code { width: 100%; min-height: 220px; flex: 1; background: #0a0c10; co
 .term { resize: vertical; }
 
 a { color: #6db3ff; text-underline-offset: 2px; } a:hover { color: #9fd0ff; }
+
+/* Academy map (pixel art) */
+.pxmap-page { padding: 14px; max-width: 1040px; margin: 0 auto; }
+.pxmap-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.pxmap-stage { position: relative; border: 3px solid #14171d; border-radius: 6px; box-shadow: 0 0 0 2px var(--line); overflow: hidden; background: #3f8f4a; }
+.pxmap-canvas { display: block; width: 100%; aspect-ratio: 256 / 160; image-rendering: pixelated; image-rendering: crisp-edges; }
+.pxmap-spot { position: absolute; width: 13%; height: 25%; transform: translate(-50%, -50%); background: transparent; border: 0; padding: 0; cursor: pointer; border-radius: 6px; }
+.pxmap-spot:focus-visible { outline: 3px dashed #f2d95c; outline-offset: -2px; }
+.pxmap-label { position: absolute; transform: translateX(-50%); pointer-events: none; white-space: nowrap; font-family: var(--mono); font-size: clamp(8px, 1.15vw, 12px); font-weight: 700; color: #fff; text-shadow: 1px 1px 0 #14171d, -1px 1px 0 #14171d, 1px -1px 0 #14171d, -1px -1px 0 #14171d; }
+.pxmap-tip { position: absolute; z-index: 3; width: min(280px, 46%); pointer-events: none; background: #14171dee; color: #fff; border: 2px solid #f2d95c; padding: 6px 9px; font-size: 12px; line-height: 1.35; border-radius: 4px; box-shadow: 3px 3px 0 #0007; }
+.pxmap-tip b { font-family: var(--mono); display: block; margin-bottom: 2px; }
+.pxmap-tipmeta { margin-top: 4px; color: #f2d95c; font-family: var(--mono); font-size: 11px; }
+.pxmap-panel { margin-top: 12px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 6px; background: var(--panel); }
+.pxmap-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px; }
+.pxmap-lesson { display: flex; gap: 6px; align-items: center; text-align: left; font-size: 12.5px; padding: 6px 8px; background: transparent; border: 1px solid var(--line); border-radius: 4px; color: var(--text); }
+.pxmap-lesson:hover { border-color: #f2d95c; }
+.pxmap-planned { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 12.5px; padding: 5px 8px; border: 1px dashed var(--line); border-radius: 4px; margin-top: 4px; color: var(--dim); }

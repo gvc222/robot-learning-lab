@@ -91,3 +91,9 @@ export const ZONES = [
 
 export const zoneOf = (lessonId) => ZONES.find((z) => z.lessons.includes(lessonId))?.id ?? null;
 export const plannedCount = () => ZONES.reduce((n, z) => n + z.planned.length, 0);
+
+// How far through a zone someone is. `next` is the first lesson in the zone they have not finished (null if none).
+export function zoneProgress(zone, done) {
+  const n = zone.lessons.filter((id) => done[id]).length;
+  return { done: n, total: zone.lessons.length, planned: zone.planned.length, next: zone.lessons.find((id) => !done[id]) ?? null };
+}

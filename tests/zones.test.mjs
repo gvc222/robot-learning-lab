@@ -1,6 +1,6 @@
 // Every lesson is on the map exactly once, the map names no lesson that does not exist, trails point at real zones.
 import { LESSONS } from '../js/course/lessons.js';
-import { ZONES, zoneOf, plannedCount } from '../js/course/zones.js';
+import { ZONES, zoneOf, plannedCount, zoneProgress } from '../js/course/zones.js';
 let bad = 0;
 const check = (name, ok, extra = '') => { console.log(ok ? '  ok  ' : '  FAIL', name, ok ? '' : extra); if (!ok) bad++; };
 const ids = new Set(LESSONS.map((l) => l.id));
@@ -16,5 +16,15 @@ const planned = ZONES.flatMap((z) => z.planned.map((p) => p.id));
 check('planned lessons have unique ids that do not clash with real ones', new Set(planned).size === planned.length && planned.every((id) => !ids.has(id)));
 check('every planned lesson cites a reference', ZONES.every((z) => z.planned.every((p) => p.ref && p.title)));
 check('positions are on the map', ZONES.every((z) => z.x >= 0 && z.x <= 100 && z.y >= 0 && z.y <= 100));
+
+const kin = ZONES.find((z) => z.id === 'kinematics');
+const p0 = zoneProgress(kin, {});
+check('progress starts at zero with the first lesson next', p0.done === 0 && p0.total === kin.lessons.length && p0.next === kin.lessons[0]);
+const p1 = zoneProgress(kin, { [kin.lessons[0]]: true, [kin.lessons[2]]: true, not_in_zone: true });
+check('progress counts only this zone and skips to the first unfinished lesson', p1.done === 2 && p1.next === kin.lessons[1], JSON.stringify(p1));
+const all = zoneProgress(kin, Object.fromEntries(kin.lessons.map((id) => [id, true])));
+check('a finished zone has no next lesson', all.done === all.total && all.next === null);
+const empty = zoneProgress(ZONES.find((z) => z.id === 'optimization'), {});
+check('an empty zone reports no lessons but its planned ones', empty.total === 0 && empty.planned === 5 && empty.next === null);
 console.log(`${ZONES.length} zones, ${placed.length} lessons placed, ${plannedCount()} planned`);
 console.log(bad ? `${bad} failed` : 'all good'); process.exit(bad ? 1 : 0);
