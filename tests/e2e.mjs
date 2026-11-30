@@ -81,6 +81,23 @@ for (const l of lessons) {
   if (['ik', 'mjcf', 'hillclimb', 'domainrand', 'segment', 'annotate', 'intrinsics', 'extrinsics', 'diffusion', 'supermimic', 'disco', 'so101motors', 'audit'].includes(l.id)) { await page.waitForTimeout(600); await page.screenshot({ path: `${shots}/academy-${l.id}.png` }); }
 }
 
+log('Academy map');
+await app('map');
+await page.waitForSelector('.pxmap-spot', { timeout: 10000 });
+check('the map has a spot for every zone', await page.locator('.pxmap-spot').count() === 12);
+await page.hover('[data-zone="kinematics"]');
+check('hovering a zone shows its name and your progress', await page.locator('.pxmap-tip').innerText().then((t) => /Kinematics Quarter/.test(t) && /\d+\/\d+ lessons done/.test(t)));
+await page.hover('[data-zone="optimization"]');
+check('an unbuilt zone says it is under construction', await page.locator('.pxmap-tip').innerText().then((t) => /Under construction/.test(t) && /5 planned/.test(t)));
+await page.click('[data-zone="kinematics"]');
+check('clicking a zone lists its lessons and planned ones', await page.locator('[data-lesson="fk"]').count() === 1 && await page.locator('[data-planned="p_numik"]').count() === 1 && /Kinematics Quarter/.test(await page.locator('#map-zone-name').innerText()));
+check('the map canvas is painted', await page.evaluate(() => { const c = document.querySelector('.pxmap-canvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n > c.width * c.height * 0.9; }));
+await page.evaluate(() => { document.querySelector('#app').scrollTop = 0; }); await page.hover('[data-zone="planning"]'); await page.waitForTimeout(400);
+await page.screenshot({ path: `${shots}/map.png` });
+await page.click('[data-lesson="ik"]');
+await page.waitForFunction(() => document.querySelector('#win-title')?.textContent === 'Academy', null, { timeout: 10000 });
+check('clicking a lesson opens it in the Academy', await page.evaluate(() => lab.state.seen.lastLesson === 'ik') && await page.locator('body').innerText().then((t) => /Inverse kinematics/.test(t)));
+
 log('Teleop');
 await app('teleop');
 await page.waitForFunction(() => document.querySelector('#t-status')?.textContent.includes('not recording'), null, { timeout: 30000 });

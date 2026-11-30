@@ -6,6 +6,7 @@ import { TICKETS, BRIEFINGS, PEOPLE, activeTicket } from './story.js';
 import { initGuide } from './guide.js';
 import tickets from './apps/tickets.js';
 import academy from './apps/academy.js';
+import academyMap from './apps/map.js';
 import teleop from './apps/teleop.js';
 import dataset from './apps/dataset.js';
 import dreams from './apps/dreams.js';
@@ -17,7 +18,7 @@ import handcam from './apps/handcam.js';
 import sandbox from './apps/sandbox.js';
 
 leader.sandbox = handcam.sandbox = true;   // reachable from the Sandbox hub, not from the dock
-const APPS = [tickets, academy, teleop, dataset, dreams, train, evalApp, brief, sandbox, leader, handcam,
+const APPS = [tickets, academy, academyMap, teleop, dataset, dreams, train, evalApp, brief, sandbox, leader, handcam,
   { id: 'chat', icon: '💬', title: 'Chat', narrowOnly: true, mount(el) { const c = $('#chat'); c.classList.add('as-app'); el.append(c); return () => { c.classList.remove('as-app'); $('#shell').append(c); }; } }];
 let current = null, unmount = null;
 

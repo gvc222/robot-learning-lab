@@ -135,6 +135,8 @@ js/config.js          feedback endpoint and repo URL
 js/hw/feetech.js      Feetech STS3215 protocol over Web Serial (the SO-101 servos)
 js/hand/grasp.js      hand landmarks → features → Feix-33 grasp type; LEAP Hand retargeting
 js/course/explain.js  interactive explainers shown before each lesson's code (sliders, live MuJoCo)
+js/course/zones.js       the academy map's zones: every lesson placed once, plus planned lessons for syllabus gaps
+js/apps/map.js          the pixel-art Academy map (drawn in code, no image files)
 js/course/lessons10.js  the SLAM course (pose graph, ICP, loop closure)
 js/course/lessons*.js Academy curriculum: 14 courses, 101 lessons (code, quiz or lab)  ← add lessons here
 js/apps/labs2-10.js    interactive lab benches for the newer lessons
@@ -151,6 +153,7 @@ No framework and no build step: plain ES modules.
 npm test                  # physics + scripted controller in Node, and a check that every guide popup still points at a real element
 npm run test:calibration  # does the hidden "skill" number map to sensible success rates?
 node tests/dr.test.mjs    # does domain randomization help under shifted physics (real rollouts)?
+node tests/zones.test.mjs # every lesson is on the map exactly once
 node tests/lerobot.test.mjs # reads the v2.1 and v3.0 Parquet fixtures (tests/fixtures; regenerate with the .py next to them)
 node tests/gamepad.test.mjs # stick mapping, deadzone, button edges
 node tests/hand.test.mjs  # Feix classifier (incl. rotated/noisy hands) + Feetech packets vs the SDK
