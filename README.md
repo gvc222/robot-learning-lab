@@ -57,6 +57,7 @@ Orange sticky notes from your lead (the guide popups) walk you through each tick
 
 | Course | What you learn |
 | --- | --- |
+| **SLAM: scan matching, pose graphs, loop closure** | After Mobile robots. In plain Python, no numpy: compose/invert/relative poses, ICP scan matching (the front end), a Gauss-Newton pose-graph optimizer with wrapped angles and a pinned start (the back end), and a gate that rejects false loop closures by comparing them with the odometry (without it, two bad loops take the trajectory error from 0.7 m to 2.9 m; with it, it drops to 0.05 m). |
 | **Simulation pipeline: scene to policy** | The whole loop in MuJoCo: write a scene generator, collect trajectories with noise injection and filtering, train with a learning-rate schedule and early stopping, run the policy closed-loop with post-processing and smoothing, evaluate offline (MSE, Spearman) and online (seeded rollouts, Wilson intervals, significance), then take it local (MuJoCo, LeRobot, GPU options). |
 | **Reinforcement learning, humanoid** | Design a reward for a MuJoCo humanoid and watch random search train a standing policy on it; a speed-only reward makes it lunge and fall. |
 | **Computer vision (CS231n companion)** | Convolution, kNN, a softmax classifier with a numerical gradient check, a tiny autograd, CNN size/parameter/receptive-field arithmetic, IoU and non-maximum suppression, with a roadmap to the real course. |
@@ -133,7 +134,8 @@ js/config.js          feedback endpoint and repo URL
 js/hw/feetech.js      Feetech STS3215 protocol over Web Serial (the SO-101 servos)
 js/hand/grasp.js      hand landmarks → features → Feix-33 grasp type; LEAP Hand retargeting
 js/course/explain.js  interactive explainers shown before each lesson's code (sliders, live MuJoCo)
-js/course/lessons*.js Academy curriculum: 13 courses, 94 lessons (code, quiz or lab)  ← add lessons here
+js/course/lessons10.js  the SLAM course (pose graph, ICP, loop closure)
+js/course/lessons*.js Academy curriculum: 14 courses, 101 lessons (code, quiz or lab)  ← add lessons here
 js/apps/labs2-10.js    interactive lab benches for the newer lessons
 js/apps/*.js          one file per app (Academy, Teleop, Sandbox (Leader Arm, Hand Cam), Dataset, World Models, Train, Eval, Capstone, Tickets)
 vendor/               MuJoCo WASM, three.js, Pyodide, MediaPipe, Menagerie models (checked in; see vendor/README.md)
@@ -166,7 +168,7 @@ npm run test:e2e          # whole flow in headless Chrome via Playwright: every 
 - Use the SO-101 Menagerie model in the main Teleop, Dataset and Eval apps, not only the Leader Arm station.
 - Record leader-arm episodes straight into the Dataset app.
 - A laundry-folding variant of the deployment course (MuJoCo flex/cloth).
-- A full SLAM course (pose graphs, loop closure) after Mobile robots.
+- SLAM extras: a live pose-graph visualisation, point-to-line ICP, robust (Huber) edge costs instead of the hard loop gate.
 - Import a real LeRobotDataset from the Hub into the Dataset viewer.
 
 ## Credits
