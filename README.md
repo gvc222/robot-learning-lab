@@ -15,7 +15,7 @@ Everything runs in the browser. No install, no account, no backend.
 | Ticket | App | What you learn |
 | --- | --- | --- |
 | ROB-2 | **Academy**: Robot basics & control | Starts on real robots, not a toy arm: the SO-101 (default) and I2RT YAM from MuJoCo Menagerie, or load your own URDF/MJCF, with a slider per joint. Radians, forward kinematics (θ₁, θ₂… drawn as angle arcs, real link lengths, add links), inverse kinematics (drag the target, see both elbow solutions), then a control track: what a control loop is, P, PD (damping ratio), PID and gravity feed-forward, joint-space PD + gravity compensation on a two-link arm in MuJoCo, and how real smart servos do it (LeRobot's SO-101 servo gains). Every lesson opens with an interactive explainer before the code, and control labs have gain sliders that rerun your controller. |
-| ROB-3 | **Teleop** | Drive a simulated arm with the keyboard (WASD + R/F + Space) and record demonstrations with a task language attached. |
+| ROB-3 | **Teleop** | Drive a simulated arm with the keyboard (WASD + R/F + Space) or a gamepad (sticks to move, A to grip, X/Start to record) and record demonstrations with a task language attached. |
 | ROB-4 | **Dataset** | Replay 24 episodes from the "night shift", read the metrics, keep or discard each one, get a QA report on what you missed and why it matters. |
 | ROB-5 | **Train** | Nine policy architectures: the families LeRobot ships (ACT, Diffusion Policy, VQ-BeT, SmolVLA, π0, π0-FAST, π0.5) plus GR00T N1.7 and Fast-WAM. Hyper-parameters, loss curves, GPU-hours, out-of-memory errors, a diverging learning rate. |
 | ROB-6 | **Eval** | One task language, several policies, same cube layouts. Change spread, visual shift, action chunk size and speed and watch who breaks. |
@@ -32,7 +32,7 @@ Everything runs in the browser. No install, no account, no backend.
 | ROB-12 | **Eval** | Sim-to-real: change friction and mass in MuJoCo, or flip on a "real robot" with hidden calibration error and latency. Compare policies trained with and without domain randomization. Every run shows 95% intervals and a paired McNemar test. |
 | ROB-13 | **Academy**: Build an SO-101 | The open-source LeRobot arm: kit and gear ratios, a virtual `lerobot-setup-motors` bench, assembly and wrist cameras, arm calibration (LeRobot's exact normalization), camera intrinsics and extrinsics checked against MuJoCo's real cameras. |
 | ROB-14 | **Sandbox → Academy**: CoRL 2026 Review Club | The six CoRL 2026 award finalists (SuperMimic won Best Paper; also the benchmark audit, RoboTTT, Play2Perfect, GRAIL, DISCO) plus Diffusion Policy and FLORA. Each has a paper summary with its real numbers and a code check or reviewer quiz. |
-| ROB-15 | **Dataset** | Export kept episodes as a zip plus `convert_to_lerobot.py`, which rebuilds them as a real `LeRobotDataset` (v3 API) to train with LeRobot or push to the Hub. |
+| ROB-15 | **Dataset** | **Open a real LeRobot dataset** (v2.x/v3.0 Parquet, from a folder or the Hub) to inspect episodes, task text and joint trajectories. Export kept episodes as a zip plus `convert_to_lerobot.py`, which rebuilds them as a real `LeRobotDataset` (v3 API) to train with LeRobot or push to the Hub. |
 
 ### Week 3: twins, deployment, mobile robots, hands
 
@@ -42,7 +42,7 @@ Everything runs in the browser. No install, no account, no backend.
 | ROB-17 | **Academy**: Deployment, the coffee shift | A long-horizon cafe task in MuJoCo (cup → machine → brew → tray) with cups that really slip: write a shift that checks and regrasps (at a 35% slip rate, a script without checks serves only a few of 20 orders), blend between skills with minimum-jerk superposition, and sort real shift logs into clean / recovered / failed / bad. Points to the real ViFailback failure dataset. |
 | ROB-18 | **Academy**: Mobile robots & delivery | Locomotion and the automotive autonomy stack, differential drive, the kinematic bicycle model, a Kalman filter fusing slipping odometry with GPS, occupancy-grid mapping from MuJoCo ray-cast lidar, A*, and a capstone where your pure-pursuit controller drives a wheeled robot (real wheel contacts) on three food deliveries. Mapping and localization are taught inside the course rather than as a separate SLAM prerequisite. |
 | ROB-19 | **Sandbox → Hand Cam** | Webcam teleop of a dexterous hand: MediaPipe tracks 21 landmarks in the browser, they are retargeted onto MuJoCo Menagerie's 16-joint LEAP Hand, and a detector labels your grasp with its top-3 Feix GRASP taxonomy types (33 types). Log grasps with their landmarks. |
-| ROB-20 | **Sandbox → Leader Arm** (optional) | Plug a real SO-101 leader arm into the laptop. Chrome/Edge talk to the Feetech STS3215 servos over the Web Serial API (1 Mbaud, torque off, READ of Present_Position at register 56), map them with your `lerobot-calibrate` file the way LeRobot's degrees mode does, and drive a simulated SO-101 (MuJoCo Menagerie). Record 30 Hz episodes. No arm? Sliders. |
+| ROB-20 | **Sandbox → Leader Arm** (optional) | Plug a real SO-101 leader arm into the laptop. Chrome/Edge talk to the Feetech STS3215 servos over the Web Serial API (1 Mbaud, torque off, READ of Present_Position at register 56), map them with your `lerobot-calibrate` file the way LeRobot's degrees mode does, and drive a simulated SO-101 (MuJoCo Menagerie). Record 30 Hz episodes with a task line; they are kept (newest 20), viewable in Dataset → Open a real LeRobot dataset → My recordings, and exportable as a LeRobot bundle. No arm? Sliders. |
 
 Orange sticky notes from your lead (the guide popups) walk you through each ticket step by step.
 
@@ -57,6 +57,7 @@ Orange sticky notes from your lead (the guide popups) walk you through each tick
 
 | Course | What you learn |
 | --- | --- |
+| **SLAM: scan matching, pose graphs, loop closure** | After Mobile robots. In plain Python, no numpy: compose/invert/relative poses, ICP scan matching (the front end), a Gauss-Newton pose-graph optimizer with wrapped angles and a pinned start (the back end), and a gate that rejects false loop closures by comparing them with the odometry (without it, two bad loops take the trajectory error from 0.7 m to 2.9 m; with it, it drops to 0.05 m). |
 | **Simulation pipeline: scene to policy** | The whole loop in MuJoCo: write a scene generator, collect trajectories with noise injection and filtering, train with a learning-rate schedule and early stopping, run the policy closed-loop with post-processing and smoothing, evaluate offline (MSE, Spearman) and online (seeded rollouts, Wilson intervals, significance), then take it local (MuJoCo, LeRobot, GPU options). |
 | **Reinforcement learning, humanoid** | Design a reward for a MuJoCo humanoid and watch random search train a standing policy on it; a speed-only reward makes it lunge and fall. |
 | **Computer vision (CS231n companion)** | Convolution, kNN, a softmax classifier with a numerical gradient check, a tiny autograd, CNN size/parameter/receptive-field arithmetic, IoU and non-maximum suppression, with a roadmap to the real course. |
@@ -127,12 +128,15 @@ js/sim/mobile.js      the delivery robot, city map and ray-cast lidar
 js/sim/menagerie.js   loads MuJoCo Menagerie models (SO-101, LEAP Hand) into MuJoCo's file system
 js/nn.js              a tiny MLP with Adam that really trains in the browser
 js/sim/bc.js          behaviour cloning: reactive expert, demo recording, training, rollouts
+js/lerobot.js         read LeRobot v2.x/v3.0 datasets (Parquet) from a folder or the Hub
+js/gamepad.js         gamepad → teleop action (deadzone, edge-triggered buttons)
 js/sim/legged.js      MuJoCo quadruped and gait runner
 js/config.js          feedback endpoint and repo URL
 js/hw/feetech.js      Feetech STS3215 protocol over Web Serial (the SO-101 servos)
 js/hand/grasp.js      hand landmarks → features → Feix-33 grasp type; LEAP Hand retargeting
 js/course/explain.js  interactive explainers shown before each lesson's code (sliders, live MuJoCo)
-js/course/lessons*.js Academy curriculum: 13 courses, 94 lessons (code, quiz or lab)  ← add lessons here
+js/course/lessons10.js  the SLAM course (pose graph, ICP, loop closure)
+js/course/lessons*.js Academy curriculum: 14 courses, 101 lessons (code, quiz or lab)  ← add lessons here
 js/apps/labs2-10.js    interactive lab benches for the newer lessons
 js/apps/*.js          one file per app (Academy, Teleop, Sandbox (Leader Arm, Hand Cam), Dataset, World Models, Train, Eval, Capstone, Tickets)
 vendor/               MuJoCo WASM, three.js, Pyodide, MediaPipe, Menagerie models (checked in; see vendor/README.md)
@@ -147,6 +151,8 @@ No framework and no build step: plain ES modules.
 npm test                  # physics + scripted controller in Node, and a check that every guide popup still points at a real element
 npm run test:calibration  # does the hidden "skill" number map to sensible success rates?
 node tests/dr.test.mjs    # does domain randomization help under shifted physics (real rollouts)?
+node tests/lerobot.test.mjs # reads the v2.1 and v3.0 Parquet fixtures (tests/fixtures; regenerate with the .py next to them)
+node tests/gamepad.test.mjs # stick mapping, deadzone, button edges
 node tests/hand.test.mjs  # Feix classifier (incl. rotated/noisy hands) + Feetech packets vs the SDK
 node tests/starters.mjs   # every code lesson's untouched starter must fail its own tests
 npm run test:e2e          # whole flow in headless Chrome via Playwright: every lesson passes
@@ -162,10 +168,10 @@ npm run test:e2e          # whole flow in headless Chrome via Playwright: every 
 - Use the real trained network inside the Train and Eval apps (today it lives in its Academy lesson).
 - Accounts and synced progress (GitHub sign-in with a hosted database), then honour-based certificates.
 - Use the SO-101 Menagerie model in the main Teleop, Dataset and Eval apps, not only the Leader Arm station.
-- Gamepad teleoperation; record leader-arm episodes straight into the Dataset app.
+- Real-time leader-arm streaming into the Sprout/Dataset QA flow (today leader recordings are viewed and exported as their own LeRobot bundle, in the simulator's radians).
 - A laundry-folding variant of the deployment course (MuJoCo flex/cloth).
-- A full SLAM course (pose graphs, loop closure) after Mobile robots.
-- Import a real LeRobotDataset from the Hub into the Dataset viewer.
+- SLAM extras: point-to-line ICP, robust (Huber) edge costs instead of the hard loop gate.
+- Decode and play the camera videos of an opened LeRobot dataset (today the viewer shows episodes, task text and joint trajectories only).
 
 ## Credits
 

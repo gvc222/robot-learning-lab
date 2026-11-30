@@ -64,6 +64,20 @@ for (const l of lessons) {
   }
   const passed = await page.evaluate((id) => !!lab.state.course.done[id], l.id);
   check(`lesson ${l.id} (${l.kind}) passes`, passed);
+  if (l.id === 'slam_icp') {
+    await page.waitForFunction(() => document.querySelector('input[type=range]'), null, { timeout: 60000 });
+    await page.evaluate(() => { const r = document.querySelector('input[type=range]'); r.value = r.max; r.dispatchEvent(new Event('input')); });
+    const txt = await page.evaluate(() => [...document.querySelectorAll('p.dim')].map((p) => p.textContent).join(' '));
+    const m = txt.match(/position error ([0-9.]+) m/);
+    check('the ICP lab converges on the last frame', !!m && Number(m[1]) < 0.03, txt.slice(0, 160));
+    await page.screenshot({ path: `${shots}/academy-slam_icp.png` });
+  }
+  if (l.id === 'slam_loops') {
+    await page.waitForTimeout(800);
+    const drew = await page.evaluate(() => { const c = document.querySelector('canvas'); return !!c && !document.querySelector('.bad') && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0); });
+    check('the loop-closure lab draws the trajectories', drew);
+    await page.screenshot({ path: `${shots}/academy-slam_loops.png` });
+  }
   if (['ik', 'mjcf', 'hillclimb', 'domainrand', 'segment', 'annotate', 'intrinsics', 'extrinsics', 'diffusion', 'supermimic', 'disco', 'so101motors', 'audit'].includes(l.id)) { await page.waitForTimeout(600); await page.screenshot({ path: `${shots}/academy-${l.id}.png` }); }
 }
 
@@ -76,6 +90,22 @@ await page.keyboard.press('Space'); await page.waitForTimeout(300);
 await page.screenshot({ path: `${shots}/teleop.png` });
 await page.keyboard.press('Enter'); await page.waitForTimeout(300);
 check('a keyboard demo was recorded', await page.evaluate(async () => (await import('./js/util.js')).episodes.filter((e) => e.source === 'you').length) === 1);
+// gamepad: fake a controller, push the left stick, and the end effector must move
+await page.evaluate(() => {
+  window.__pad = { connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+  navigator.getGamepads = () => [window.__pad];
+});
+await page.waitForFunction(() => !document.querySelector('#t-pad').hidden, null, { timeout: 5000 });
+check('a connected gamepad shows its chip', true);
+await page.evaluate(() => { __pad.axes = [0, -1, 0, 0]; });
+await page.waitForTimeout(600);
+await page.evaluate(() => { __pad.axes = [0, 0, 0, 0]; __pad.buttons[0] = { pressed: true, value: 1 }; });
+await page.waitForTimeout(200);
+check('gamepad A closes the gripper', await page.evaluate(() => document.querySelector('#t-grip').textContent.includes('closed')));
+await page.evaluate(() => { __pad.buttons[0] = { pressed: false, value: 0 }; __pad.buttons[1] = { pressed: true, value: 1 }; });
+await page.waitForTimeout(200);
+await page.evaluate(() => { __pad.buttons[1] = { pressed: false, value: 0 }; navigator.getGamepads = () => []; });
+check('gamepad B cancels and the chip hides when it is unplugged', await page.evaluate(() => document.querySelector('#t-grip').textContent.includes('open')) && await page.waitForFunction(() => document.querySelector('#t-pad').hidden, null, { timeout: 5000 }).then(() => true));
 // stand in for a human: three clean demos through the same physics
 await page.evaluate(async () => {
   const { episodes, save, newId } = await import('./js/util.js');
@@ -95,6 +125,20 @@ await page.waitForFunction(() => document.querySelectorAll('.eplist button').len
 const labelAll = () => page.evaluate(async () => { const { episodes, save } = await import('./js/util.js'); const { isKeeper } = await import('./js/models.js'); let wrong = 0; for (const e of episodes) if (!e.label) { e.label = isKeeper(e) ? 'keep' : 'discard'; if (wrong++ < 2) e.label = 'keep'; } save(true); return episodes.map((e) => e.kind + ':' + e.metrics.success).join(' '); });
 await page.waitForTimeout(1200); await page.screenshot({ path: `${shots}/dataset.png` });
 await page.keyboard.press('k'); await page.keyboard.press('x');
+// open a real LeRobot dataset (v3.0 fixture with zstd Parquet) from a folder
+const epsBefore = await page.evaluate(async () => (await import('./js/util.js')).episodes.length);
+await press('#open-lerobot');
+await page.setInputFiles('#lr-folder', 'tests/fixtures/lerobot_v30');
+await page.waitForFunction(() => document.querySelector('#lr-title') && document.querySelectorAll('[data-ep]').length === 2, null, { timeout: 30000 });
+check('a real LeRobot dataset opens with its episodes', await page.locator('.lr-overlay').innerText().then((t) => /v3\.0/.test(t) && /2 episodes/.test(t) && /Pick the cube/.test(t) && /30 fps/.test(t)));
+await page.evaluate(() => { const r = document.querySelector('#lr-scrub'); r.value = 5; r.dispatchEvent(new Event('input')); });
+check('joint values are shown for the playhead', await page.locator('#lr-values').innerText().then((t) => /gripper\.pos: -?\d/.test(t) && /shoulder_pan\.pos/.test(t)));
+await page.click('[data-ep="1"]'); await page.waitForFunction(() => /Open the drawer/.test(document.querySelector('.lr-overlay').innerText), null, { timeout: 10000 });
+check('episode 2 has its own task text and length', await page.locator('#lr-info').innerText().then((t) => /frame 1\/14/.test(t)));
+check('the chart is drawn', await page.evaluate(() => { const c = document.querySelector('.lr-overlay canvas'); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0); }));
+await page.screenshot({ path: `${shots}/lerobot-viewer.png` });
+await press('#lr-close');
+check('importing leaves your own episodes untouched', await page.evaluate(async () => (await import('./js/util.js')).episodes.length) === epsBefore);
 log('   kinds:', await labelAll());
 await app('tickets'); await app('dataset'); await page.waitForTimeout(1500);
 await press('#qa-btn');
@@ -239,10 +283,21 @@ await page.click('#l-connect');
 await page.waitForFunction(() => /2147/.test(document.querySelector('.side.right table')?.textContent || ''), null, { timeout: 10000 });
 const panDeg = await page.evaluate(() => [...document.querySelectorAll('.side.right table tr')][1].children[2].textContent);
 check('leader arm read over serial and mapped to degrees', panDeg === '9°', panDeg);
+await page.fill('#l-task', 'Stack the red block'); await page.waitForTimeout(150);
 await page.click('#l-recbtn'); await page.waitForTimeout(700); await page.click('#l-recbtn');
 check('leader episode recorded', await page.locator('#l-dl').isVisible());
+check('the recording is kept with its task text', await page.evaluate(() => { const e = lab.state.seen.leaderEps; return e?.length === 1 && e[0].task === 'Stack the red block' && e[0].frames.length > 5; }));
 await page.screenshot({ path: `${shots}/leader.png` });
 await page.click('#l-connect');
+// the recording shows up in the Dataset app's LeRobot viewer and exports as a bundle
+await app('dataset'); await page.waitForTimeout(800);
+await page.click('#open-lerobot'); await page.click('#lr-mine');
+await page.waitForFunction(() => document.querySelector('#lr-title') && document.querySelectorAll('[data-ep]').length === 1, null, { timeout: 15000 });
+check('leader recordings open in the dataset viewer', await page.locator('.lr-overlay').innerText().then((t) => /My leader-arm recordings/.test(t) && /Stack the red block/.test(t) && /gripper: /.test(t)));
+const [bundle] = await Promise.all([page.waitForEvent('download'), page.click('#lr-export')]);
+check('the recordings export as a LeRobot bundle zip', /leader-recordings\.zip$|leader_recordings\.zip$/.test(bundle.suggestedFilename()), bundle.suggestedFilename());
+await page.screenshot({ path: `${shots}/leader-recordings.png` });
+await page.click('#lr-close');
 
 log('Hand Cam (demo poses)');
 await app('handcam');
