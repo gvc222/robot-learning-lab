@@ -19,13 +19,8 @@ export const ZONES = [
 
   { id: 'machine', name: 'Machine Shop', icon: '⚙️', color: '#ff9d3c', x: 22, y: 30, to: ['control'],
     blurb: 'Motors, gears, forces and the equations of motion: why a real arm sags, and what the servo is doing.',
-    lessons: ['servo'],
-    planned: [
-      { id: 'p_motors', title: 'Actuators and drive systems: motors, gear ratios, torque and speed', ref: 'MIT ch 2' },
-      { id: 'p_mechanisms', title: 'Mechanisms: linkages, transmissions, backlash', ref: 'MIT ch 3' },
-      { id: 'p_statics', title: 'Statics: joint torques from a hand force (Jacobian transpose)', ref: 'MIT ch 6' },
-      { id: 'p_dynamics', title: 'Dynamics: equations of motion for a two-link arm, gravity and inertia', ref: 'NYU 8 · MIT ch 7' },
-    ] },
+    lessons: ['servo', 'mech_motors', 'mech_mechanisms', 'mech_statics', 'mech_dynamics', 'mech_real'],
+    planned: [] },
 
   { id: 'control', name: 'Control Tower', icon: '🗼', color: '#b79cff', x: 42, y: 22, to: ['optimization', 'sensing'],
     blurb: 'Feedback: P, PD, PID, feed-forward, whole-arm control, timing, and how to push on the world.',
