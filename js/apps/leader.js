@@ -1,7 +1,7 @@
 // Leader Arm station: plug a real SO-101 leader arm into this laptop and drive a simulated SO-101 follower.
 // Reads servo positions over Web Serial (Chrome/Edge), maps them with your LeRobot calibration, and records episodes.
 // No arm? The sliders drive the same simulated follower.
-import { h, fill, $, state, save, toast } from '../util.js';
+import { h, fill, $, state, save, toast, newId } from '../util.js';
 import { loadMujoco } from '../sim/sim.js';
 import { stageModel, idOf } from '../sim/menagerie.js';
 import { Viewer } from '../sim/viewer.js';
@@ -57,6 +57,7 @@ export default {
     const signs = state.seen.leaderSigns || [1, 1, 1, 1, 1, 1];
     let raw = Array(6).fill(null), targets = [0, -1.57, 1.57, 0.9, 0, 0], source = 'sliders';
     let rec = null, lastEp = null, lastRead = 0, reads = 0;
+    const taskInput = h('input', { type: 'text', id: 'l-task', value: state.seen.leaderTask || 'Pick up the cube', style: 'width:100%', oninput: (e) => { state.seen.leaderTask = e.target.value; save(); } });
 
     const serialOk = typeof navigator !== 'undefined' && 'serial' in navigator;
     const view = h('.view3d', {}, h('.hud', {}, h('span.chip#l-status', {}, 'loading SO-101 model…'), h('span.chip#l-rate', {}, ''), h('span.chip#l-rec', { hidden: true }, '● REC')));
@@ -82,6 +83,7 @@ export default {
       table,
       h('h3', { style: 'margin-top:14px' }, 'Joints (no arm needed)'), ...sliders,
       h('h3', { style: 'margin-top:14px' }, 'Record'),
+      h('label', {}, 'Task language for this episode', taskInput),
       h('.row', {}, recBtn, dlBtn, h('button.ghost', { onclick: () => { f?.reset(); toast('Scene reset'); } }, 'Reset scene')),
       h('p.dim', { style: 'font-size:12px' }, `Records ${HZ} Hz frames of action (leader joints) and observation (follower joints), the same pair lerobot-record stores.`));
     el.append(h('.split', {}, h('.mainc', {}, view), side));
@@ -123,8 +125,13 @@ export default {
     }
 
     function toggleRec() {
-      if (rec) { lastEp = rec; rec = null; state.seen.leaderEpisode = true; save(); recBtn.textContent = '● Record episode'; $('#l-rec').hidden = true; dlBtn.hidden = false; toast(`Episode saved: ${lastEp.frames.length} frames`); return; }
-      rec = { robot_type: 'so101_follower', fps: HZ, source, joints: JOINTS, frames: [] };
+      if (rec) {
+        lastEp = rec; rec = null; state.seen.leaderEpisode = true;
+        (state.seen.leaderEps ||= []).push(lastEp); if (state.seen.leaderEps.length > 20) state.seen.leaderEps.shift();   // keep the 20 newest
+        save(); recBtn.textContent = '● Record episode'; $('#l-rec').hidden = true; dlBtn.hidden = false;
+        toast(`Episode saved: ${lastEp.frames.length} frames. Find it in Dataset → Open a real LeRobot dataset → My recordings.`); return;
+      }
+      rec = { id: newId('leader'), task: taskInput.value.trim() || 'untitled task', created: Date.now(), robot_type: 'so101_follower', fps: HZ, source, joints: JOINTS, frames: [] };
       recBtn.textContent = '■ Stop'; $('#l-rec').hidden = false; dlBtn.hidden = true;
     }
     function download() {

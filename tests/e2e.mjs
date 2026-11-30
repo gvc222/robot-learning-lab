@@ -283,10 +283,21 @@ await page.click('#l-connect');
 await page.waitForFunction(() => /2147/.test(document.querySelector('.side.right table')?.textContent || ''), null, { timeout: 10000 });
 const panDeg = await page.evaluate(() => [...document.querySelectorAll('.side.right table tr')][1].children[2].textContent);
 check('leader arm read over serial and mapped to degrees', panDeg === '9°', panDeg);
+await page.fill('#l-task', 'Stack the red block'); await page.waitForTimeout(150);
 await page.click('#l-recbtn'); await page.waitForTimeout(700); await page.click('#l-recbtn');
 check('leader episode recorded', await page.locator('#l-dl').isVisible());
+check('the recording is kept with its task text', await page.evaluate(() => { const e = lab.state.seen.leaderEps; return e?.length === 1 && e[0].task === 'Stack the red block' && e[0].frames.length > 5; }));
 await page.screenshot({ path: `${shots}/leader.png` });
 await page.click('#l-connect');
+// the recording shows up in the Dataset app's LeRobot viewer and exports as a bundle
+await app('dataset'); await page.waitForTimeout(800);
+await page.click('#open-lerobot'); await page.click('#lr-mine');
+await page.waitForFunction(() => document.querySelector('#lr-title') && document.querySelectorAll('[data-ep]').length === 1, null, { timeout: 15000 });
+check('leader recordings open in the dataset viewer', await page.locator('.lr-overlay').innerText().then((t) => /My leader-arm recordings/.test(t) && /Stack the red block/.test(t) && /gripper: /.test(t)));
+const [bundle] = await Promise.all([page.waitForEvent('download'), page.click('#lr-export')]);
+check('the recordings export as a LeRobot bundle zip', /leader-recordings\.zip$|leader_recordings\.zip$/.test(bundle.suggestedFilename()), bundle.suggestedFilename());
+await page.screenshot({ path: `${shots}/leader-recordings.png` });
+await page.click('#lr-close');
 
 log('Hand Cam (demo poses)');
 await app('handcam');

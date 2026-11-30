@@ -1,6 +1,6 @@
 // Reads the two fixture datasets (v2.1 / v3.0 layouts, snappy / zstd) with js/lerobot.js and checks the values.
 import fs from 'node:fs'; import path from 'node:path';
-import { openDataset, fmt, hubReader } from '../js/lerobot.js';
+import { openDataset, fmt, hubReader, recordingsDataset, recordingsBundle } from '../js/lerobot.js';
 let bad = 0;
 const check = (name, ok, extra = '') => { console.log(ok ? '  ok  ' : '  FAIL', name, ok ? '' : extra); if (!ok) bad++; };
 const fsReader = (root) => async (p) => { const f = path.join(root, p); return fs.existsSync(f) ? new Uint8Array(fs.readFileSync(f)) : null; };
@@ -36,4 +36,20 @@ check('hub reader builds resolve URLs', (await rd('meta/info.json'))[1] === 2 &&
 check('hub reader maps 404 to null', (await rd('missing')) === null);
 let e403 = ''; try { await rd('gated'); } catch (e) { e403 = e.message; }
 check('hub reader explains 403', /private or gated/.test(e403), e403);
+
+// leader-arm recordings: same shape as a dataset, and a bundle that matches the Dataset app's export
+const J = ['shoulder_pan', 'shoulder_lift', 'elbow_flex', 'wrist_flex', 'wrist_roll', 'gripper'];
+const recs = [{ id: 'leader_1', task: 'Pick up the cube', fps: 30, joints: J, frames: Array.from({ length: 5 }, (_, i) => ({ t: +(i / 30).toFixed(3), action: J.map((_, k) => k + i / 10), 'observation.state': J.map((_, k) => k + i / 10 - 0.05) })) },
+              { id: 'leader_2', task: 'Open the drawer', fps: 30, joints: J, frames: [{ t: 0, action: [0, 0, 0, 0, 0, 0], 'observation.state': [0, 0, 0, 0, 0, 0] }] }];
+const rec = recordingsDataset(recs, J);
+check('recordings look like a dataset', rec.episodes.length === 2 && rec.episodes[0].length === 5 && rec.fps === 30 && rec.stateNames[5] === 'gripper' && rec.episodes[1].task === 'Open the drawer');
+const re = await rec.loadEpisode(0);
+check('recording episode has the recorded numbers', re.state.length === 5 && close(re.action[3][2], 2.3) && close(re.state[3][2], 2.25) && close(re.timestamp[3], 0.1) && re.task === 'Pick up the cube');
+const bundle = recordingsBundle(recs, J, 'me/leader-recordings', '# script');
+const byName = Object.fromEntries(bundle.map((f) => [f.name, f.data]));
+check('bundle has the files convert_to_lerobot.py reads', ['data/episode_000000.json', 'data/episode_000001.json', 'meta/episodes.jsonl', 'meta/info.json', 'convert_to_lerobot.py', 'README.md'].every((n) => n in byName), Object.keys(byName).join());
+const info = JSON.parse(byName['meta/info.json']), rows = JSON.parse(byName['data/episode_000000.json']);
+check('bundle info lists 6-dim state and action', info.fps === 30 && info.features['observation.state'].shape[0] === 6 && info.features.action.names[5] === 'gripper' && info.total_episodes === 2);
+check('bundle rows carry task, state and action', rows.length === 5 && rows[0].task === 'Pick up the cube' && rows[4].frame_index === 4 && rows[1].action.length === 6 && 'observation.state' in rows[1]);
+check('episodes.jsonl has one line per episode with its length', byName['meta/episodes.jsonl'].trim().split('\n').map((l) => JSON.parse(l).length).join() === '5,1');
 console.log(bad ? `${bad} failed` : 'all good'); process.exit(bad ? 1 : 0);

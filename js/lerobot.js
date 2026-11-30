@@ -106,3 +106,30 @@ export function folderReader(fileList) {
   for (const f of fileList) byPath.set((f.webkitRelativePath || f.name).split('/').slice(1).join('/'), f);
   return async (path) => { const f = byPath.get(path); return f ? new Uint8Array(await f.arrayBuffer()) : null; };
 }
+
+// ── Leader-arm recordings (made in the Leader Arm app) presented like a dataset, and exported as a bundle ──
+export function recordingsDataset(recs, joints) {
+  const eps = recs.map((r, i) => ({ index: i, length: r.frames.length, task: r.task || '' }));
+  return {
+    info: {}, fps: recs[0]?.fps || 30, version: 'recorded', robotType: 'so101_follower', stateNames: joints, actionNames: joints, cameras: [], episodes: eps,
+    async loadEpisode(i) {
+      const r = recs[i]; if (!r) throw new Error(`No recording ${i}`);
+      return { index: i, task: r.task || '', fps: r.fps, state: r.frames.map((f) => f['observation.state'].slice()), action: r.frames.map((f) => f.action.slice()), timestamp: r.frames.map((f) => f.t) };
+    },
+  };
+}
+
+// Same layout as the Dataset app's export, so convert_to_lerobot.py rebuilds it unchanged. Units are the simulator's: radians, gripper 0-1.
+export function recordingsBundle(recs, joints, repoId, convertPy) {
+  const fps = recs[0]?.fps || 30, files = [];
+  const feat = (names) => ({ dtype: 'float32', shape: [names.length], names });
+  recs.forEach((r, i) => files.push({
+    name: `data/episode_${String(i).padStart(6, '0')}.json`,
+    data: JSON.stringify(r.frames.map((f, k) => ({ frame_index: k, timestamp: f.t, task: r.task || '', 'observation.state': f['observation.state'], action: f.action }))),
+  }));
+  files.push({ name: 'meta/episodes.jsonl', data: recs.map((r, i) => JSON.stringify({ episode_index: i, id: r.id ?? null, task: r.task || '', length: r.frames.length, source: r.source || 'leader', subtasks: [] })).join('\n') + '\n' });
+  files.push({ name: 'meta/info.json', data: JSON.stringify({ repo_id: repoId, fps, robot_type: 'so101_follower', total_episodes: recs.length, features: { 'observation.state': feat(joints), action: feat(joints) }, source: 'Robot Learning Lab, Leader Arm station (simulated follower; radians, gripper 0-1)' }, null, 2) });
+  files.push({ name: 'convert_to_lerobot.py', data: convertPy });
+  files.push({ name: 'README.md', data: `# ${repoId}\n\n${recs.length} leader-arm episodes recorded in Robot Learning Lab.\n\nJoint values are in the simulator's units (radians; gripper 0-1), not the degrees a real lerobot-record run stores.\n\n\`\`\`bash\npip install lerobot\npython convert_to_lerobot.py --repo-id ${repoId}\n\`\`\`\n` });
+  return files;
+}

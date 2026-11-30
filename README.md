@@ -42,7 +42,7 @@ Everything runs in the browser. No install, no account, no backend.
 | ROB-17 | **Academy**: Deployment, the coffee shift | A long-horizon cafe task in MuJoCo (cup → machine → brew → tray) with cups that really slip: write a shift that checks and regrasps (at a 35% slip rate, a script without checks serves only a few of 20 orders), blend between skills with minimum-jerk superposition, and sort real shift logs into clean / recovered / failed / bad. Points to the real ViFailback failure dataset. |
 | ROB-18 | **Academy**: Mobile robots & delivery | Locomotion and the automotive autonomy stack, differential drive, the kinematic bicycle model, a Kalman filter fusing slipping odometry with GPS, occupancy-grid mapping from MuJoCo ray-cast lidar, A*, and a capstone where your pure-pursuit controller drives a wheeled robot (real wheel contacts) on three food deliveries. Mapping and localization are taught inside the course rather than as a separate SLAM prerequisite. |
 | ROB-19 | **Sandbox → Hand Cam** | Webcam teleop of a dexterous hand: MediaPipe tracks 21 landmarks in the browser, they are retargeted onto MuJoCo Menagerie's 16-joint LEAP Hand, and a detector labels your grasp with its top-3 Feix GRASP taxonomy types (33 types). Log grasps with their landmarks. |
-| ROB-20 | **Sandbox → Leader Arm** (optional) | Plug a real SO-101 leader arm into the laptop. Chrome/Edge talk to the Feetech STS3215 servos over the Web Serial API (1 Mbaud, torque off, READ of Present_Position at register 56), map them with your `lerobot-calibrate` file the way LeRobot's degrees mode does, and drive a simulated SO-101 (MuJoCo Menagerie). Record 30 Hz episodes. No arm? Sliders. |
+| ROB-20 | **Sandbox → Leader Arm** (optional) | Plug a real SO-101 leader arm into the laptop. Chrome/Edge talk to the Feetech STS3215 servos over the Web Serial API (1 Mbaud, torque off, READ of Present_Position at register 56), map them with your `lerobot-calibrate` file the way LeRobot's degrees mode does, and drive a simulated SO-101 (MuJoCo Menagerie). Record 30 Hz episodes with a task line; they are kept (newest 20), viewable in Dataset → Open a real LeRobot dataset → My recordings, and exportable as a LeRobot bundle. No arm? Sliders. |
 
 Orange sticky notes from your lead (the guide popups) walk you through each ticket step by step.
 
@@ -168,7 +168,7 @@ npm run test:e2e          # whole flow in headless Chrome via Playwright: every 
 - Use the real trained network inside the Train and Eval apps (today it lives in its Academy lesson).
 - Accounts and synced progress (GitHub sign-in with a hosted database), then honour-based certificates.
 - Use the SO-101 Menagerie model in the main Teleop, Dataset and Eval apps, not only the Leader Arm station.
-- Record leader-arm episodes straight into the Dataset app.
+- Real-time leader-arm streaming into the Sprout/Dataset QA flow (today leader recordings are viewed and exported as their own LeRobot bundle, in the simulator's radians).
 - A laundry-folding variant of the deployment course (MuJoCo flex/cloth).
 - SLAM extras: point-to-line ICP, robust (Huber) edge costs instead of the hard loop gate.
 - Decode and play the camera videos of an opened LeRobot dataset (today the viewer shows episodes, task text and joint trajectories only).
