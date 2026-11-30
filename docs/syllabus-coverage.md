@@ -16,21 +16,21 @@ Status: ✅ covered, 🟡 partly, ❌ gap. Gaps have a placeholder in `js/course
 | 3 | Rotations, translations, homogeneous transforms | ✅ | Kinematics: `rotations` |
 | 4 | Positions to velocities | ✅ | Kinematics: `jacobian` |
 | 5 | Forward kinematics (arms and mobile robots) | ✅ | Kinematics: `fk`, `diffdrive`, `bicycle` |
-| 6 | Optimization (SGD and variants) | ❌ | Optimization Foundry: gradient descent and least squares |
+| 6 | Optimization (SGD and variants) | 🟡 | Optimization Foundry: `opt_gradient` (gradient descent, least squares); SGD, momentum and Adam not covered |
 | 7 | Inverse kinematics | 🟡 | Kinematics: `ik` (numerical IK planned) |
 | 8 | Soft intro to dynamics; the Jacobian | 🟡 | Jacobian ✅; Machine Shop: dynamics planned |
 | 9 | P, PD and PID control | ✅ | Control Tower |
-| 10 | LQR | ❌ | Optimization Foundry |
-| 11 | iLQR and DDP | ❌ | Optimization Foundry |
+| 10 | LQR | ✅ | Optimization Foundry: `opt_lqr` |
+| 11 | iLQR and DDP | ✅ | Optimization Foundry: `opt_linearize`, `opt_ilqr` (iLQR; DDP's second-order dynamics terms not covered) |
 | 12 | Noisy measurements, Bayes' rule | ❌ | Sensing Observatory: histogram filter |
 | 13 | Kalman and extended Kalman filters | 🟡 | `kalman` (linear); EKF planned |
 | 14 | Localization and mapping | ✅ | `lidarmap`, SLAM course; particle filter planned |
 | 16 | Planning, configuration spaces | 🟡 | `rrt`; configuration space lesson planned |
 | 17 | A* | ✅ | Navigation Harbor: `astar` |
 | 18 | Sampling-based planning (RRT) | ✅ | `rrt` |
-| 19 | Making plans executable | 🟡 | `trajtime`; trajectory optimization planned |
-| 20 | Trajectory generation as optimization | ❌ | Optimization Foundry |
-| 21 | Model predictive control | ❌ | Optimization Foundry |
+| 19 | Making plans executable | ✅ | `trajtime`; `opt_trajopt` |
+| 20 | Trajectory generation as optimization | 🟡 | `opt_trajopt` (path optimization) and `opt_ilqr` (shooting); direct collocation planned |
+| 21 | Model predictive control | ✅ | Optimization Foundry: `opt_mpc` |
 | 22 | Imitation learning | ✅ | Imitation Studio |
 | 23 | Policy gradients | 🟡 | Reinforcement Arcade has Q-learning and hill climbing; policy gradients planned |
 | 24 | Sim-to-real | ✅ | Sim Dome |
@@ -51,11 +51,11 @@ Status: ✅ covered, 🟡 partly, ❌ gap. Gaps have a placeholder in `js/course
 
 ## What our Academy has that these two do not
 
-Real hardware (SO-101 build, calibration, leader arm), digital twins, deployment, data pipelines and LeRobot, world models, humanoid RL, scene-to-policy pipelines, SLAM from scratch, and a recent-papers lab. The weak side is classical mechanics and optimal control, which is where the planned lessons go.
+Real hardware (SO-101 build, calibration, leader arm), digital twins, deployment, data pipelines and LeRobot, world models, humanoid RL, scene-to-policy pipelines, SLAM from scratch, and a recent-papers lab. The weak side is now classical mechanics (motors, statics, dynamics) and probabilistic estimation, which is where the planned lessons go.
 
 ## Gap list, in the order I would build it
 
-1. **Optimization Foundry** (five lessons: gradient descent, LQR, iLQR, trajectory optimization, MPC). The biggest hole, and it feeds planning and learning.
+1. ~~Optimization Foundry~~ built: gradient descent, LQR, iLQR, trajectory optimization, MPC (7 lessons). Direct collocation is still planned.
 2. **Machine Shop** (four lessons: motors and gears, mechanisms, statics, dynamics). Unlocks computed-torque and impedance control.
 3. **Sensing**: Bayes filter, EKF, particle filter.
 4. **Control**: computed torque, impedance.

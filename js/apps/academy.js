@@ -10,6 +10,7 @@ import { LABS4 } from './labs4.js';
 import { LABS5 } from './labs5.js';
 import { LABS6 } from './labs6.js';
 import { LABS_SLAM } from './labs_slam.js';
+import { LABS_OPT } from './labs_opt.js';
 import { LABS7 } from './labs7.js';
 import { LABS9 } from './labs9.js';
 import { LABS10 } from './labs10.js';
@@ -183,6 +184,7 @@ const LABS = {
   ...LABS9,
   ...LABS10,
   ...LABS_SLAM,
+  ...LABS_OPT,
 };
 
 

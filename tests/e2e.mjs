@@ -88,7 +88,7 @@ check('the map has a spot for every zone', await page.locator('.pxmap-spot').cou
 await page.hover('[data-zone="kinematics"]');
 check('hovering a zone shows its name and your progress', await page.locator('.pxmap-tip').innerText().then((t) => /Kinematics Quarter/.test(t) && /\d+\/\d+ lessons done/.test(t)));
 await page.hover('[data-zone="optimization"]');
-check('an unbuilt zone says it is under construction', await page.locator('.pxmap-tip').innerText().then((t) => /Under construction/.test(t) && /5 planned/.test(t)));
+check('a zone with lessons and a planned one shows both', await page.locator('.pxmap-tip').innerText().then((t) => /Optimization Foundry/.test(t) && /\d+\/7 lessons done/.test(t) && /1 planned/.test(t)));
 await page.click('[data-zone="kinematics"]');
 check('clicking a zone lists its lessons and planned ones', await page.locator('[data-lesson="fk"]').count() === 1 && await page.locator('[data-planned="p_numik"]').count() === 1 && /Kinematics Quarter/.test(await page.locator('#map-zone-name').innerText()));
 check('the map canvas is painted', await page.evaluate(() => { const c = document.querySelector('.pxmap-canvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n > c.width * c.height * 0.9; }));
