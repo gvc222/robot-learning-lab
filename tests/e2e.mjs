@@ -81,6 +81,25 @@ for (const l of lessons) {
   if (['ik', 'mjcf', 'hillclimb', 'domainrand', 'segment', 'annotate', 'intrinsics', 'extrinsics', 'diffusion', 'supermimic', 'disco', 'so101motors', 'audit'].includes(l.id)) { await page.waitForTimeout(600); await page.screenshot({ path: `${shots}/academy-${l.id}.png` }); }
 }
 
+log('3D printer');
+await app('printer');
+await page.waitForSelector('#pr-canvas', { timeout: 10000 });
+await page.selectOption('#pr-slot0', 'pla-white');
+await page.selectOption('#pr-active', '0');
+await press('#pr-rec');
+await page.evaluate(() => { const c = document.querySelector('#pr-wiped'); if (!c.checked) c.click(); });
+await page.selectOption('#pr-model', 'cube');
+await press('#pr-print'); await press('#pr-skip');
+await page.waitForFunction(() => document.querySelector('#pr-canvas').dataset.result, null, { timeout: 30000 });
+check('a well set up PLA print comes out clean', await page.evaluate(() => document.querySelector('#pr-canvas').dataset.result) === 'success');
+await page.fill('#pr-bed', '0'); await page.dispatchEvent('#pr-bed', 'input');
+await page.evaluate(() => { const c = document.querySelector('#pr-wiped'); if (c.checked) c.click(); const a = document.querySelector('#pr-ai'); if (!a.checked) a.click(); document.querySelector('#pr-canvas').dataset.result = ''; });
+await press('#pr-print'); await press('#pr-skip');
+await page.waitForFunction(() => document.querySelector('#pr-canvas').dataset.result, null, { timeout: 30000 });
+check('a cold, greasy bed makes spaghetti and the AI camera pauses it', await page.evaluate(() => document.querySelector('#pr-canvas').dataset.result) === 'paused');
+check('the report explains why and how to fix it', await page.locator('#pr-report').innerText().then((t) => /came off the plate/.test(t) && /Fix:/.test(t)));
+await page.screenshot({ path: `${shots}/printer.png` });
+
 log('Academy map');
 await app('map');
 await page.waitForSelector('.pxmap-spot', { timeout: 10000 });

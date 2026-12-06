@@ -16,9 +16,10 @@ import brief from './apps/brief.js';
 import leader from './apps/leader.js';
 import handcam from './apps/handcam.js';
 import sandbox from './apps/sandbox.js';
+import printer from './apps/printer.js';
 
 leader.sandbox = handcam.sandbox = true;   // reachable from the Sandbox hub, not from the dock
-const APPS = [tickets, academy, academyMap, teleop, dataset, dreams, train, evalApp, brief, sandbox, leader, handcam,
+const APPS = [tickets, academy, academyMap, teleop, dataset, dreams, train, evalApp, brief, printer, sandbox, leader, handcam,
   { id: 'chat', icon: '💬', title: 'Chat', narrowOnly: true, mount(el) { const c = $('#chat'); c.classList.add('as-app'); el.append(c); return () => { c.classList.remove('as-app'); $('#shell').append(c); }; } }];
 let current = null, unmount = null;
 
