@@ -58,6 +58,7 @@ Orange sticky notes from your lead (the guide popups) walk you through each tick
 | Course | What you learn |
 | --- | --- |
 | **SLAM: scan matching, pose graphs, loop closure** | After Mobile robots. In plain Python, no numpy: compose/invert/relative poses, ICP scan matching (the front end), a Gauss-Newton pose-graph optimizer with wrapped angles and a pinned start (the back end), and a gate that rejects false loop closures by comparing them with the odometry (without it, two bad loops take the trajectory error from 0.7 m to 2.9 m; with it, it drops to 0.05 m). |
+| **Advanced control: computed torque and impedance** | Control Tower, on the Machine Shop's arm model. Computed torque (cancel M, C and G so every joint obeys the same critically damped error equation in any pose; checked against the analytic response) and impedance control (a virtual spring and damper at the hand, Jᵀ F plus gravity; a push of F moves the hand F/K, checked in simulation). |
 | **Machine shop: motors, statics, dynamics** | After Robot basics. In plain Python, no numpy: the DC-motor torque line and the gear ratio that gives the most torque at a target speed, gear trains and backlash (the output stops short after a reversal), joint torques from a hand force (Jᵀ F, checked by virtual work), gravity torques (checked against the slope of the potential energy), and the two-link equations of motion M q̈ + C q̇ + G = τ, checked by energy conservation. |
 | **Optimization & optimal control** | Fills the Optimization Foundry zone. In plain Python, no numpy: gradient descent and least squares (watch a too-big step blow up), LQR from the Riccati recursion, finite-difference linearization, iLQR that swings a pendulum upright (the backward pass is yours), trajectory optimization that bends a path around an obstacle (checked against a numerical gradient), and MPC that replans every step to reach a target through wind it does not know about. |
 | **Simulation pipeline: scene to policy** | The whole loop in MuJoCo: write a scene generator, collect trajectories with noise injection and filtering, train with a learning-rate schedule and early stopping, run the policy closed-loop with post-processing and smoothing, evaluate offline (MSE, Spearman) and online (seeded rollouts, Wilson intervals, significance), then take it local (MuJoCo, LeRobot, GPU options). |
@@ -142,7 +143,8 @@ js/apps/map.js          the pixel-art Academy map (drawn in code, no image files
 js/course/lessons10.js  the SLAM course (pose graph, ICP, loop closure)
 js/course/lessons11.js  the optimization course (gradient descent, LQR, iLQR, trajectory optimization, MPC)
 js/course/lessons12.js  the Machine Shop course (motors and gears, backlash, statics, dynamics)
-js/course/lessons*.js Academy curriculum: 16 courses, 113 lessons (code, quiz or lab)  ← add lessons here
+js/course/lessons13.js  advanced control (computed torque, impedance) on the Machine Shop arm
+js/course/lessons*.js Academy curriculum: 17 courses, 116 lessons (code, quiz or lab)  ← add lessons here
 js/apps/labs2-10.js    interactive lab benches for the newer lessons
 js/apps/*.js          one file per app (Academy, Teleop, Sandbox (Leader Arm, Hand Cam), Dataset, World Models, Train, Eval, Capstone, Tickets)
 vendor/               MuJoCo WASM, three.js, Pyodide, MediaPipe, Menagerie models (checked in; see vendor/README.md)

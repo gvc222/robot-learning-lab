@@ -10,7 +10,7 @@ export const COURSES_MACH = [
 
 // A planar two-link arm, with rough SO-101-like numbers (link lengths from the kinematics lessons; masses are round
 // numbers for the exercise, not measurements).
-const ARM = `import math
+export const ARM = `import math
 L1, L2 = 0.116, 0.135        # link lengths (m)
 M1, M2 = 0.20, 0.15          # link masses (kg), centre of mass in the middle of each link
 LC1, LC2 = L1 / 2, L2 / 2
@@ -30,7 +30,7 @@ def potential(q):
     # gravitational potential energy of both links
     return GRAV * (M1 * LC1 * math.sin(q[0]) + M2 * (L1 * math.sin(q[0]) + LC2 * math.sin(q[0] + q[1])))
 `;
-const GRAV_SOLUTION = `def gravity_torques(q):
+export const GRAV_SOLUTION = `def gravity_torques(q):
     c1, c12 = math.cos(q[0]), math.cos(q[0] + q[1])
     return [GRAV * ((M1 * LC1 + M2 * L1) * c1 + M2 * LC2 * c12), GRAV * M2 * LC2 * c12]
 `;
