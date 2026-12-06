@@ -94,7 +94,12 @@ It matters to be honest about this in a teaching tool.
 - **The policies.** A "trained policy" is a scripted pick-and-place controller ([`js/sim/operator.js`](js/sim/operator.js)) acting out those quirks: mis-perceiving the cube, fumbling, stalling if it learned from idle demos, shaking if it learned from shaky ones, doing the wrong task if it can't read language. Domain-randomized policies carry objects more gently, a real physical difference that helps on heavy, slippery cubes and costs time on normal ones.
 - **World models and labelers.** A generated rollout is a MuJoCo rollout corrupted the way generated video fails (ignoring the prompt; objects that blink or teleport), with noisy pseudo-actions. The FLORA-style auto-labeler and the RL reward model are rule-based with realistic error rates.
 - **The grasp detector** is a nearest-prototype heuristic on hand shape, with prototypes written by hand for each of the 33 Feix types. It is right on clean demo poses and noisy on real hands; it cannot see object size, which separates several Feix types.
+- **The 3D printer** ([`js/printer_sim.js`](js/printer_sim.js)) is rules of thumb, not physics: the limits are a Bambu Lab P2S's (256 mm cube, 300 °C nozzle, 110 °C bed, four-spool feeder) and the filament ranges are typical datasheet values, but whether a print fails is decided by simple rules (cold or greasy bed, missing supports, PLA heat creep in a closed box, TPU in the feeder, wet filament, too fast). Every failure it shows is one that really happens.
 - **The numbers on the model cards** (GPU-hours, VRAM, latency) are plausible but invented. Parameter counts and paper results quoted in lessons are real and linked.
+
+### Side quest: the 3D printer
+
+The **3D Printer** app in the dock is a pretend enclosed printer. Load spools into a four-slot feeder (or the external holder), set nozzle and bed temperatures, fan, speed, plate, door, supports and brim, pick a model (a calibration cube, a boat, an SO-101 gripper jaw, a tall vase), and press print. Set it up right and you get a clean print; get it wrong and you get spaghetti, a clog, warping or stringing, with a report that says why and how to fix it. Leave the AI camera on and it catches spaghetti early, as the real ones do.
 
 ## Run it locally
 
@@ -141,6 +146,8 @@ js/hand/grasp.js      hand landmarks → features → Feix-33 grasp type; LEAP H
 js/course/explain.js  interactive explainers shown before each lesson's code (sliders, live MuJoCo)
 js/course/zones.js       the academy map's zones: every lesson placed once, plus planned lessons for syllabus gaps
 js/apps/map.js          the pixel-art Academy map (drawn in code, no image files)
+js/apps/printer.js      the pretend 3D printer (drawing and animation)
+js/printer_sim.js       its rules: what goes wrong for which filament and settings (unit-tested)
 js/course/lessons10.js  the SLAM course (pose graph, ICP, loop closure)
 js/course/lessons11.js  the optimization course (gradient descent, LQR, iLQR, trajectory optimization, MPC)
 js/course/lessons12.js  the Machine Shop course (motors and gears, backlash, statics, dynamics)
