@@ -56,7 +56,7 @@ export const ZONES = [
   { id: 'arcade', name: 'Reinforcement Arcade', icon: '🕹️', color: '#e58bd0', x: 90, y: 44, to: ['dome'],
     blurb: 'Rewards, Q-learning, policy search and humanoids that learn to walk.',
     lessons: ['reward', 'qlearn', 'hillclimb', 'rewardmodel', 'rlfinetune', 'humanoid', 'proj_rl', 'legged'],
-    planned: [{ id: 'p_pg', title: 'Policy gradients (REINFORCE) on a robot task', ref: 'NYU 23' }] },
+    planned: [] },
 
   { id: 'dome', name: 'Sim Dome', icon: '🧪', color: '#8d97a8', x: 82, y: 66, to: ['dock'],
     blurb: 'Build worlds, randomize them, run the full scene-to-policy pipeline and close the sim-to-real gap.',
@@ -69,6 +69,11 @@ export const ZONES = [
       'twincapture', 'twinmesh', 'twininertia', 'twinfriction', 'twinvalidate', 'proj_twin',
       'deployintro', 'deployrecover', 'deploysmooth', 'deploydata', 'proj_deploy',
       'ros2', 'ros2code', 'proj_core2'],
+    planned: [] },
+
+  { id: 'dojo', name: 'Interview Dojo', icon: '🥋', color: '#f28b82', x: 30, y: 85, to: ['basecamp'],
+    blurb: 'Interview prep for robot learning roles: implement the classics from scratch, then a mock interview and a study plan.',
+    lessons: ['iq_dagger', 'iq_chunking', 'iq_attention', 'iq_rot6d', 'iq_tokens', 'iq_pg', 'iq_ppo', 'iq_mock', 'iq_plan'],
     planned: [] },
 
   { id: 'frontier', name: 'Frontier Lab', icon: '🚀', color: '#ff9d3c', x: 92, y: 88, to: [],

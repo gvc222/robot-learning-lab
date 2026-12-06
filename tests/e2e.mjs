@@ -84,7 +84,7 @@ for (const l of lessons) {
 log('Academy map');
 await app('map');
 await page.waitForSelector('.pxmap-spot', { timeout: 10000 });
-check('the map has a spot for every zone', await page.locator('.pxmap-spot').count() === 12);
+check('the map has a spot for every zone', await page.locator('.pxmap-spot').count() === 13);
 await page.hover('[data-zone="kinematics"]');
 check('hovering a zone shows its name and your progress', await page.locator('.pxmap-tip').innerText().then((t) => /Kinematics Quarter/.test(t) && /\d+\/\d+ lessons done/.test(t)));
 await page.hover('[data-zone="optimization"]');
