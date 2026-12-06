@@ -24,11 +24,8 @@ export const ZONES = [
 
   { id: 'control', name: 'Control Tower', icon: '🗼', color: '#b79cff', x: 42, y: 22, to: ['optimization', 'sensing'],
     blurb: 'Feedback: P, PD, PID, feed-forward, whole-arm control, timing, and how to push on the world.',
-    lessons: ['ctlloop', 'pcontrol', 'pd', 'pid', 'armctl', 'trajtime', 'proj_basics'],
-    planned: [
-      { id: 'p_computedtorque', title: 'Computed-torque control: cancel the dynamics, then PD', ref: 'MIT ch 7 · NYU 9' },
-      { id: 'p_impedance', title: 'Force and compliance control: impedance and admittance', ref: 'MIT ch 9' },
-    ] },
+    lessons: ['ctlloop', 'pcontrol', 'pd', 'pid', 'armctl', 'trajtime', 'proj_basics', 'ctl_computed', 'ctl_impedance', 'ctl_real'],
+    planned: [] },
 
   { id: 'optimization', name: 'Optimization Foundry', icon: '🔥', color: '#ff6b6b', x: 58, y: 40, to: ['planning', 'imitation'],
     blurb: 'Gradient descent, optimal control and trajectory optimization: the math behind most modern planners and policies.',

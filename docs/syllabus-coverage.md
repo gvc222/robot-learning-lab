@@ -46,8 +46,8 @@ Status: ✅ covered, 🟡 partly, ❌ gap. Gaps have a placeholder in `js/course
 | 4 | Planar kinematics | ✅ | Kinematics |
 | 5 | Differential motion | ✅ | Kinematics: `jacobian`, `singularity` |
 | 6 | Statics | ✅ | Machine Shop: `mech_statics` (Jᵀ F, gravity torques, holding a payload) |
-| 7 | Dynamics | 🟡 | Machine Shop: `mech_dynamics` (M, C, G, simulation, energy check); computed torque planned in Control Tower |
-| 9 | Force and compliance control | ❌ | Control Tower: impedance and admittance |
+| 7 | Dynamics | ✅ | Machine Shop: `mech_dynamics` (M, C, G, simulation, energy check); Control Tower: `ctl_computed` (computed torque) |
+| 9 | Force and compliance control | ✅ | Control Tower: `ctl_impedance` (impedance in the lesson, admittance in the text) |
 
 ## What our Academy has that these two do not
 
@@ -58,5 +58,5 @@ Real hardware (SO-101 build, calibration, leader arm), digital twins, deployment
 1. ~~Optimization Foundry~~ built: gradient descent, LQR, iLQR, trajectory optimization, MPC (7 lessons). Direct collocation is still planned.
 2. ~~Machine Shop~~ built: motors and gears, backlash, statics, dynamics (5 lessons with the quiz). Unlocks computed-torque and impedance control, which are next in the Control Tower.
 3. **Sensing**: Bayes filter, EKF, particle filter.
-4. **Control**: computed torque, impedance.
+4. ~~Control~~ built: computed torque and impedance (3 lessons with the quiz).
 5. **Small ones**: anatomy, numerical IK, configuration space, policy gradients.
