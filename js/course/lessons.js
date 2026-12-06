@@ -10,6 +10,7 @@ import { MORE_SLAM, COURSES_SLAM } from './lessons10.js';
 import { MORE_OPT, COURSES_OPT } from './lessons11.js';
 import { MORE_MACH, COURSES_MACH } from './lessons12.js';
 import { MORE_CTL, COURSES_CTL } from './lessons13.js';
+import { MORE_IQ, COURSES_IQ } from './lessons14.js';
 // Academy curriculum. Each lesson: explanation, starter code, a reference solution, and tests.
 // Python lessons run in Pyodide (CPython compiled to WebAssembly); tests are plain asserts.
 // `pre` runs before the learner's code. `viz` names a visualisation in apps/academy.js.
@@ -18,6 +19,7 @@ export const COURSES = [
   { id: 'basics', title: 'Robot basics & control', blurb: 'Real robots, joint angles, kinematics, then control loops from P to a whole arm.' },
   ...COURSES_MACH,
   ...COURSES_CTL,
+  ...COURSES_IQ,
   { id: 'sim', title: 'Simulation & sim-to-real', blurb: 'Build MuJoCo worlds, script a pick, survive the reality gap.' },
   ...COURSES7,
   { id: 'rl', title: 'Reinforcement learning', blurb: 'Rewards, Q-learning, random search and reward models.' },
@@ -231,6 +233,7 @@ def _greedy_path(Q):
   ...MORE_OPT,
   ...MORE_MACH,
   ...MORE_CTL,
+  ...MORE_IQ,
   ...MORE10,
   ...MORE8,
 ];

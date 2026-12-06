@@ -32,7 +32,7 @@ Status: ✅ covered, 🟡 partly, ❌ gap. Gaps have a placeholder in `js/course
 | 20 | Trajectory generation as optimization | 🟡 | `opt_trajopt` (path optimization) and `opt_ilqr` (shooting); direct collocation planned |
 | 21 | Model predictive control | ✅ | Optimization Foundry: `opt_mpc` |
 | 22 | Imitation learning | ✅ | Imitation Studio |
-| 23 | Policy gradients | 🟡 | Reinforcement Arcade has Q-learning and hill climbing; policy gradients planned |
+| 23 | Policy gradients | ✅ | Interview Dojo: `iq_pg` (REINFORCE with a baseline), `iq_ppo` (PPO's clipped objective) |
 | 24 | Sim-to-real | ✅ | Sim Dome |
 | 25 | Computer vision for robotics | ✅ | Sensing Observatory (CS231n companion, depth to point cloud) |
 
@@ -59,4 +59,8 @@ Real hardware (SO-101 build, calibration, leader arm), digital twins, deployment
 2. ~~Machine Shop~~ built: motors and gears, backlash, statics, dynamics (5 lessons with the quiz). Unlocks computed-torque and impedance control, which are next in the Control Tower.
 3. **Sensing**: Bayes filter, EKF, particle filter.
 4. ~~Control~~ built: computed torque and impedance (3 lessons with the quiz).
-5. **Small ones**: anatomy, numerical IK, configuration space, policy gradients.
+5. **Small ones**: anatomy, numerical IK, configuration space. (Policy gradients and PPO are now in the Interview Dojo.)
+
+## Beyond the syllabi: interview prep
+
+The Interview Dojo zone is not from either syllabus. It collects what robot learning interviews ask you to explain or implement: covariate shift and DAgger, ACT's action chunking and temporal ensembling, attention, quaternions and the 6D rotation, VLA action tokenization, REINFORCE and PPO, plus a mock interview and a study plan.
